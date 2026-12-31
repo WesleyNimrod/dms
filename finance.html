@@ -1,1737 +1,2315 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Finance Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            DEFAULT: '#2A293E',
-                            light: '#1A4876'
-                        },
-                        secondary: {
-                            DEFAULT: '#1A4876'
-                        },
-                        bank: {
-                            enbd: '#27408B',
-                            ei: '#9b1b9d',
-                            adcb: '#ff2500',
-                            mashreq: '#ff8c00'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        :root {
-            --primary: #2A293E;
-            --primary-light: #1A4876;
-            --secondary: #1A4876;
-            --bank-enbd: #27408B;
-            --bank-ei: #9b1b9d;
-            --bank-adcb: #ff2500;
-            --bank-mashreq: #ff8c00;
-        }
-        
-        @font-face {
-            font-family: 'UAEDirham';
-            src: url('data:font/woff2;base64,') format('woff2');
-        }
-        
-        body {
-            font-family: 'Tahoma', Geneva, sans-serif;
-            background-color: #f8fafb;
-            color: #333;
-        }
-        
-        .dark {
-            background-color: #121212;
-            color: #e0e0e0;
-        }
-        
-        .custom-btn {
-            background: var(--primary);
-            transition: all 0.3s;
-        }
-        
-        .custom-btn:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        
-        .bank-btn {
-            padding: 8px 12px;
-            border-radius: 8px;
-            color: #2a293e;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin: 2px;
-            font-size: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 120px;
-        }
-        
-        .bank-btn:hover {
-            transform: scale(1.02);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-        
-        .bank-enbd { background-color: var(--bank-enbd); }
-        .bank-ei { background-color: var(--bank-ei); }
-        .bank-adcb { background-color: var(--bank-adcb); }
-        .bank-mashreq { background-color: var(--bank-mashreq); }
-        
-        .quick-input {
-    width: 110px;
-    padding: 2px 7px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 10px;
-    margin: 1px;
-    text-align: center;
-    height: 28px;
-    background-color: white;
-        }
-        
-        .quick-input:focus {
-            border-color: var(--primary-light);
-            outline: none;
-        }
-        
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-        
-        .data-table th {
-            background: var(--primary);
-            color: white;
-            text-align: left;
-            padding: 8px 6px;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-        
-        .data-table tr:nth-child(even) {
-            background-color: rgba(26, 72, 118, 0.05);
-        }
-        
-        .data-table tr:hover {
-            background-color: rgba(26, 72, 118, 0.1);
-        }
-        
-        .data-table td {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 8px 6px;
-        }
-        
-        .data-table tr.total-row {
-            font-weight: 700;
-            background-color: rgba(26, 72, 118, 0.15);
-        }
-        
-        .data-table tr.total-row td {
-            border-top: 2px solid var(--primary-light);
-            border-bottom: 2px solid var(--primary-light);
-        }
-        
-        .card {
-            border-radius: 12px;
-            background-color: white;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-            overflow: hidden;
-        }
-        
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        }
-        
-        .card-header {
-            background: var(--primary);
-            color: white;
-            padding: 12px 16px;
-            font-weight: 600;
-        }
-        
-        .card-header-alt {
-            background: var(--secondary);
-            color: white;
-            padding: 12px 16px;
-            font-weight: 600;
-        }
-        
-        .progress-bar {
-            height: 6px;
-            background-color: #e2e8f0;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-        
-        .progress-fill {
-            height: 100%;
-            border-radius: 3px;
-            background: var(--primary);
-            transition: width 0.5s ease;
-        }
-        
-        input[type="number"], input[type="text"], input[type="date"], select {
-            border: 1px solid #e2e8f0;
-            padding: 6px 10px;
-            border-radius: 6px;
-            transition: all 0.3s;
-            font-size: 14px;
-        }
-        
-        input[type="number"]:focus, input[type="text"]:focus, input[type="date"]:focus, select:focus {
-            border-color: var(--primary-light);
-            box-shadow: 0 0 0 3px rgba(26, 72, 118, 0.2);
-            outline: none;
-        }
-        
-        .quick-add-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-        
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 2px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-        .toast {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 12px 20px;
-            background: var(--primary);
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1000;
-            transform: translateY(-100px);
-            opacity: 0;
-            transition: all 0.3s ease;
-        }
-        
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2A293E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Finance Dashboard</title>
 
-        .dark .card {
-            background-color: #1e1e1e;
-        }
-        
-        .dark input, .dark select {
-            background-color: #2d2d2d;
-            border-color: #444;
-            color: #e0e0e0;
-        }
-        
-        .dark .quick-add-container {
-            background-color: #1e1e1e;
-        }
-        
-        .compact-card {
-            padding: 12px;
-        }
-        
-        .financial-metric {
-            text-align: center;
-            padding: 8px;
-            border-radius: 8px;
-            margin: 4px;
-            background: linear-gradient(45deg, var(--primary), var(--primary-light));
-            color: white;
-        }
-        
-        .metric-value {
-            font-size: 24px;
-            font-weight: bold;
-            display: block;
-        }
-        
-        .metric-label {
-            font-size: 12px;
-            opacity: 0.9;
-        }
-        
-        @media (max-width: 768px) {
-            .data-table {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-                font-size: 12px;
-            }
-            
-            .grid-cols-4 {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            
-            .grid-cols-3 {
-                grid-template-columns: repeat(1, minmax(0, 1fr));
-            }
-            
-            .bank-btn {
-                min-width: 100px;
-                font-size: 11px;
-            }
-            
-            .quick-input {
-                width: 40px;
-                font-size: 10px;
-            }
-        }
-        
-        @media (max-width: 640px) {
-            .grid-cols-4, .grid-cols-2 {
-                grid-template-columns: repeat(1, minmax(0, 1fr));
-            }
-        }
-    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: { DEFAULT: '#2A293E', light: '#1A4876' },
+        secondary: { DEFAULT: '#1A4876' }
+      }
+    }
+  }
+};
+</script>
+
+<style>
+  :root {
+    --primary: #2A293E;
+    --primary-light: #1A4876;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --chip: #eef2f7;
+    --chip-hover: #e2e8f0;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+  }
+  html.dark {
+    --bg: #0f1115;
+    --card: #171a21;
+    --card-2: #1d2129;
+    --text: #e6e9ef;
+    --muted: #94a3b8;
+    --border: #262b36;
+    --chip: #232833;
+    --chip-hover: #2c323f;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Tahoma, Geneva, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overscroll-behavior-y: contain;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .surface {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+  .surface-2 { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; }
+  .txt-muted { color: var(--muted); }
+  .bd { border-color: var(--border); }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ---- Tabs ---- */
+  .tab-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 7px 4px; border-radius: 12px;
+    color: var(--muted); background: transparent;
+    font-size: 10px; font-weight: 600; letter-spacing: .01em;
+    transition: all .18s ease; border: none; cursor: pointer;
+    flex: 1 1 0; min-width: 0;
+  }
+  .tab-btn i { font-size: 14px; }
+  .tab-btn:active { transform: scale(.96); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(26,72,118,.28);
+  }
+
+  /* ---- Quick Add cards ---- */
+  .quick-card {
+    border-radius: 16px; padding: 12px; color: #fff;
+    position: relative; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(15,23,42,.14);
+    min-width: 168px;
+  }
+  .quick-card::after {
+    content: ''; position: absolute; top: -40%; right: -20%;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,.10);
+  }
+  .qa-input {
+    width: 100%; height: 32px; border-radius: 9px;
+    background: rgba(255,255,255,.94);
+    border: 1px solid rgba(255,255,255,.6);
+    color: #1e293b; font-size: 12px; font-weight: 700;
+    text-align: center; padding: 0 4px;
+    outline: none; transition: all .18s ease;
+  }
+  .qa-input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+  .qa-input::-webkit-outer-spin-button,
+  .qa-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .qa-input[type=number] { -moz-appearance: textfield; }
+
+  /* ---- Misc ---- */
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; background: var(--chip); color: var(--muted);
+    transition: all .18s ease; border: none; cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--chip-hover); }
+  .icon-btn:active { transform: scale(.92); }
+  .icon-btn.danger { color: #ef4444; }
+  .icon-btn.danger:hover { background: rgba(239,68,68,.12); }
+
+  .progress-track { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width .55s cubic-bezier(.4,0,.2,1); }
+
+  input[type="number"], input[type="text"], input[type="date"], select, textarea {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    width: 100%;
+    transition: all .18s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(26,72,118,.14);
+    outline: none;
+  }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; border: none; cursor: pointer;
+    transition: all .2s ease;
+  }
+  .btn-primary:hover { opacity: .94; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(26,72,118,.3); }
+  .btn-primary:active { transform: scale(.98); }
+
+  .btn-ghost {
+    background: var(--chip); color: var(--text); border: none; cursor: pointer;
+    transition: all .2s ease;
+  }
+  .btn-ghost:hover { background: var(--chip-hover); }
+
+  .toast {
+    position: fixed; top: 16px; left: 50%;
+    transform: translate(-50%, -140%);
+    padding: 11px 18px; border-radius: 12px;
+    background: var(--primary); color: #fff;
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    z-index: 2000; opacity: 0;
+    transition: all .28s cubic-bezier(.4,0,.2,1);
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .toast.error { background: #ef4444; }
+  .toast.success { background: #10b981; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 1000; padding: 0;
+  }
+  @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+  .modal-sheet {
+    background: var(--card);
+    width: 100%; max-width: 480px;
+    border-radius: 22px 22px 0 0;
+    max-height: 92vh; overflow-y: auto;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    animation: sheetUp .26s cubic-bezier(.4,0,.2,1);
+  }
+  @media (min-width: 640px) { .modal-sheet { border-radius: 20px; } }
+  @keyframes sheetUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16,185,129,.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,.6); }
+    70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--chip) 25%, var(--chip-hover) 50%, var(--chip) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 8px;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .fade-in { animation: fadeIn .28s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 </head>
-<body class="antialiased">
-    <div class="container mx-auto px-4 py-4 max-w-7xl">
-        <!-- Header Section -->
-        <header class="mb-6">
-            <div class="flex flex-wrap justify-between items-center">
-                <div>
-                    <h1 class="text-2xl font-bold flex items-center" style="color: var(--primary)">
-                        <i class="fas fa-chart-line mr-2 text-primary-light"></i>
-                        Finance Dashboard
-                    </h1>
-                    <p class="text-gray-600 mt-1 text-sm">
-                        <i class="fas fa-analytics mr-1"></i>
-                        Track and manage your financial obligations
-                    </p>
-                </div>
-                <div class="flex items-center mt-4 sm:mt-0 gap-2">
-                    <button id="toggleThemeBtn" class="p-2 text-gray-500 hover:text-gray-700 rounded-lg">
-                        <i class="fas fa-moon text-lg"></i>
-                    </button>
-                    <button id="refreshDataBtn" class="custom-btn text-white px-3 py-2 rounded-lg flex items-center text-sm">
-                        <i class="fas fa-sync-alt mr-1"></i> Refresh
-                    </button>
-                </div>
-            </div>
-        </header>
-        
-        <!-- Quick Add Section -->
-        <section class="mb-6">
-            <div class="quick-add-container">
-                <h2 class="text-lg font-semibold mb-3 flex items-center" style="color: var(--primary)">
-                    <i class="fas fa-bolt mr-2"></i>
-                    Quick Add
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2" id="quickAddContainer">
-                    <!-- Quick add buttons will be populated here -->
-                </div>
-            </div>
-        </section>
-        
-        <!-- Financial Summary Cards -->
-        <section class="mb-6">
-            <h2 class="text-lg font-semibold mb-3 flex items-center" style="color: var(--primary)">
-                <i class="fas fa-tachometer-alt mr-2"></i>
-                Financial Overview
-            </h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                <!-- Credit Card Debt -->
-                <div class="card compact-card">
-                    <div class="text-center">
-                        <i class="fas fa-credit-card text-red-500 text-xl mb-2"></i>
-                        <div class="text-lg font-bold text-red-500" id="totalCreditCardDebt">د.إ0</div>
-                        <div class="text-xs text-gray-500">Credit Card Debt</div>
-                        <div class="text-xs text-gray-500" id="creditUtilizationPercent">0%</div>
-                    </div>
-                </div>
-                
-                <!-- Auto Loan -->
-                <div class="card compact-card">
-                    <div class="text-center">
-                        <i class="fas fa-car text-orange-500 text-xl mb-2"></i>
-                        <div class="text-lg font-bold text-orange-500" id="totalAutoLoan">د.إ0</div>
-                        <div class="text-xs text-gray-500">Auto Loan</div>
-                    </div>
-                </div>
-                
-                <!-- Monthly Expenses -->
-                <div class="card compact-card">
-                    <div class="text-center">
-                        <i class="fas fa-file-invoice-dollar text-blue-500 text-xl mb-2"></i>
-                        <div class="text-lg font-bold text-blue-500" id="totalMonthlyExpenses">د.إ0</div>
-                        <div class="text-xs text-gray-500">Expenses</div>
-                    </div>
-                </div>
-                
-                <!-- Monthly Income -->
-                <div class="card compact-card">
-                    <div class="text-center">
-                        <i class="fas fa-money-bill-wave text-green-500 text-xl mb-2"></i>
-                        <div class="text-lg font-bold text-green-500" id="totalMonthlyIncome">د.إ0</div>
-                        <div class="text-xs text-gray-500">Income</div>
-                    </div>
-                </div>
-                
-                <!-- Monthly Savings -->
-                <div class="card compact-card">
-                    <div class="text-center">
-                        <i class="fas fa-piggy-bank text-purple-500 text-xl mb-2"></i>
-                        <div class="text-lg font-bold text-purple-500" id="monthlySavings">د.إ0</div>
-                        <div class="text-xs text-gray-500">Savings</div>
-                    </div>
-                </div>
-                
-                <!-- Cash Flow -->
-                <div class="card compact-card">
-                    <div class="text-center">
-                        <i class="fas fa-water text-cyan-500 text-xl mb-2"></i>
-                        <div class="text-lg font-bold text-cyan-500" id="cashFlow">د.إ0</div>
-                        <div class="text-xs text-gray-500">Cash Flow</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        
-        <!-- Advanced Financial Metrics -->
-        <section class="mb-6">
-            <h2 class="text-lg font-semibold mb-3 flex items-center" style="color: var(--primary)">
-                <i class="fas fa-analytics mr-2"></i>
-                Advanced Metrics
-            </h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                <div class="financial-metric">
-                    <span class="metric-value" id="debtToIncomeRatio">0%</span>
-                    <span class="metric-label">Debt/Income</span>
-                </div>
-                <div class="financial-metric">
-                    <span class="metric-value" id="savingsRate">0%</span>
-                    <span class="metric-label">Savings Rate</span>
-                </div>
-                <div class="financial-metric">
-                    <span class="metric-value" id="emergencyFund">0</span>
-                    <span class="metric-label">Emergency (months)</span>
-                </div>
-                <div class="financial-metric">
-                    <span class="metric-value" id="avgCreditUtil">0%</span>
-                    <span class="metric-label">Avg CC Util</span>
-                </div>
-                <div class="financial-metric">
-                    <span class="metric-value" id="monthlyDebtPayment">د.إ<span id="debtPaymentAmount">0</span></span>
-                    <span class="metric-label">Debt Payments</span>
-                </div>
-                <div class="financial-metric">
-                    <span class="metric-value" id="projectedDebtFree">0</span>
-                    <span class="metric-label">Debt Free (months)</span>
-                </div>
-            </div>
-        </section>
-        
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Left Column -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Credit Cards & Loans Section -->
-                <section>
-                    <div class="flex justify-between items-center mb-3">
-                        <h2 class="text-lg font-semibold flex items-center" style="color: var(--primary)">
-                            <i class="fas fa-credit-card mr-2"></i>
-                            Credit Cards & Loans
-                        </h2>
-                        <button class="custom-btn text-white px-3 py-2 rounded-lg flex items-center text-sm" id="addAccountBtn">
-                            <i class="fas fa-plus mr-1"></i> Add
-                        </button>
-                    </div>
-                    
-                    <div class="overflow-x-auto">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th><i class="fas fa-university mr-1"></i>Bank</th>
-                                    <th><i class="fas fa-coins mr-1"></i>Limit</th>
-                                    <th><i class="fas fa-exclamation-triangle mr-1"></i>Outstanding</th>
-                                    <th><i class="fas fa-check-circle mr-1"></i>Available</th>
-                                    <th><i class="fas fa-calendar-day mr-1"></i>Due Amount</th>
-                                    <th><i class="fas fa-calendar mr-1"></i>Due Date</th>
-                                    <th><i class="fas fa-money-bill mr-1"></i>Installment</th>
-                                    <th><i class="fas fa-cogs mr-1"></i>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="creditCardsTableBody">
-                                <!-- Data will be loaded dynamically -->
-                            </tbody>
-                            <tfoot>
-                                <tr class="total-row">
-                                    <td><i class="fas fa-calculator mr-1"></i>TOTAL</td>
-                                    <td id="totalLimit">د.إ0</td>
-                                    <td id="totalOutstanding">د.إ0</td>
-                                    <td id="totalAvailable">د.إ0</td>
-                                    <td id="totalDueAmount">د.إ0</td>
-                                    <td>-</td>
-                                    <td id="totalInstallments">د.إ0</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </section>
-                
-                <!-- Monthly Expenses Section -->
-                <section>
-                    <div class="flex justify-between items-center mb-3">
-                        <h2 class="text-lg font-semibold flex items-center" style="color: var(--primary)">
-                            <i class="fas fa-receipt mr-2"></i>
-                            Monthly Expenses
-                        </h2>
-                        <button class="custom-btn text-white px-3 py-2 rounded-lg flex items-center text-sm" id="addExpenseBtn">
-                            <i class="fas fa-plus mr-1"></i> Add
-                        </button>
-                    </div>
-                    
-                    <div class="overflow-x-auto">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th><i class="fas fa-tag mr-1"></i>Category</th>
-                                    <th><i class="fas fa-money-bill mr-1"></i>Amount</th>
-                                    <th><i class="fas fa-calendar mr-1"></i>Due Date</th>
-                                    <th><i class="fas fa-cogs mr-1"></i>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="expensesTableBody">
-                                <!-- Data will be loaded dynamically -->
-                            </tbody>
-                            <tfoot>
-                                <tr class="total-row">
-                                    <td><i class="fas fa-calculator mr-1"></i>TOTAL</td>
-                                    <td id="totalExpenseAmount">د.إ0</td>
-                                    <td>-</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </section>
-                
-                <!-- Monthly Income Section -->
-                <section>
-                    <div class="flex justify-between items-center mb-3">
-                        <h2 class="text-lg font-semibold flex items-center" style="color: var(--primary)">
-                            <i class="fas fa-money-bill-wave mr-2"></i>
-                            Monthly Income
-                        </h2>
-                        <button class="custom-btn text-white px-3 py-2 rounded-lg flex items-center text-sm" id="addIncomeBtn">
-                            <i class="fas fa-plus mr-1"></i> Add
-                        </button>
-                    </div>
-                    
-                    <div class="overflow-x-auto">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th><i class="fas fa-briefcase mr-1"></i>Source</th>
-                                    <th><i class="fas fa-money-bill mr-1"></i>Amount</th>
-                                    <th><i class="fas fa-calendar mr-1"></i>Date</th>
-                                    <th><i class="fas fa-cogs mr-1"></i>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="incomeTableBody">
-                                <!-- Data will be loaded dynamically -->
-                            </tbody>
-                            <tfoot>
-                                <tr class="total-row">
-                                    <td><i class="fas fa-calculator mr-1"></i>TOTAL</td>
-                                    <td id="totalIncomeAmount">د.إ0</td>
-                                    <td>-</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </section>
-            </div>
-            
-            <!-- Right Column -->
-            <div class="space-y-6">
-                <!-- Credit Utilization Chart -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="text-sm font-semibold flex items-center">
-                            <i class="fas fa-chart-bar mr-2"></i>
-                            Credit Utilization
-                        </h3>
-                    </div>
-                    <div class="p-4">
-                        <canvas id="utilizationChart" height="200"></canvas>
-                    </div>
-                </div>
-                
-                <!-- Payment Forecast -->
-                <div class="card">
-                    <div class="card-header-alt">
-                        <h3 class="text-sm font-semibold flex items-center">
-                            <i class="fas fa-crystal-ball mr-2"></i>
-                            Payment Forecast
-                        </h3>
-                    </div>
-                    <div class="p-4">
-                        <canvas id="paymentForecastChart" height="200"></canvas>
-                    </div>
-                </div>
-                
-                <!-- Cash Flow Prediction -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="text-sm font-semibold flex items-center">
-                            <i class="fas fa-chart-line mr-2"></i>
-                            Cash Flow Trend
-                        </h3>
-                    </div>
-                    <div class="p-4">
-                        <canvas id="cashFlowTrendChart" height="200"></canvas>
-                    </div>
-                </div>
-                
-                <!-- Debt Payoff Plan -->
-                <div class="card">
-                    <div class="card-header-alt">
-                        <h3 class="text-sm font-semibold flex items-center">
-                            <i class="fas fa-target mr-2"></i>
-                            Debt Payoff Plan
-                        </h3>
-                    </div>
-                    <div class="p-4">
-                        <div id="debtPayoffPlan" class="space-y-2">
-                            <!-- Debt payoff plan will be populated here -->
-                        </div>
-                    </div>
-                </div>
-            </div>
+
+<body>
+
+<!-- ============================= HEADER ============================= -->
+<header class="sticky top-0 z-40" style="background:var(--card); border-bottom:1px solid var(--border); padding-top: env(safe-area-inset-top);">
+  <div class="max-w-7xl mx-auto px-3">
+    <div class="flex items-center gap-2.5 py-2.5">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white flex-shrink-0"
+           style="background:linear-gradient(135deg,#2A293E,#1A4876)">
+        <i class="fas fa-chart-line text-sm"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h1 class="text-[15px] font-extrabold leading-tight truncate">Finance Dashboard</h1>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="pulse-dot"></span>
+          <p class="text-[10px] txt-muted leading-tight truncate" id="lastUpdated">Connecting…</p>
         </div>
-        
-        <!-- History Section -->
-        <section class="mt-6">
-            <div class="flex justify-between items-center mb-3">
-                <h2 class="text-lg font-semibold flex items-center" style="color: var(--primary)">
-                    <i class="fas fa-history mr-2"></i>
-                    Financial History
-                </h2>
-                <button class="custom-btn text-white px-3 py-2 rounded-lg flex items-center text-sm" id="saveHistoryBtn">
-                    <i class="fas fa-save mr-1"></i> Save Month
-                </button>
-            </div>
-            
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="text-sm font-semibold flex items-center">
-                        <i class="fas fa-chart-area mr-2"></i>
-                        Monthly Summary
-                    </h3>
-                </div>
-                <div class="p-4">
-                    <canvas id="historyChart" height="250"></canvas>
-                </div>
-            </div>
-        </section>
+      </div>
+      <button id="toggleThemeBtn" class="icon-btn" title="Toggle theme">
+        <i class="fas fa-moon"></i>
+      </button>
+      <button id="refreshDataBtn" class="icon-btn" title="Refresh">
+        <i class="fas fa-sync-alt"></i>
+      </button>
     </div>
-    
-    <!-- Modal for Adding/Editing Account -->
-    <div id="accountModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-        <div class="bg-white rounded-lg w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold flex items-center" id="modalTitle">
-                    <i class="fas fa-plus mr-2"></i>
-                    Add Account
-                </h3>
-                <button id="closeAccountModal" class="text-gray-500 hover:text-gray-700">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <form id="accountForm" class="space-y-3">
-                <input type="hidden" id="accountRowIndex" value="">
-                
-                <div>
-                    <label for="bank" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-university mr-1"></i>Bank
-                    </label>
-                    <input type="text" id="bank" class="w-full" placeholder="Enter bank name" required>
-                </div>
-                
-                <div>
-                    <label for="limit" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-coins mr-1"></i>Limit
-                    </label>
-                    <input type="number" id="limit" class="w-full" placeholder="Enter limit amount" required>
-                </div>
-                
-                <div>
-                    <label for="available" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-check-circle mr-1"></i>Available
-                    </label>
-                    <input type="number" id="available" class="w-full" placeholder="Enter available amount" required>
-                </div>
-                
-                <div>
-                    <label for="dueAmount" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-calendar-day mr-1"></i>Due Amount
-                    </label>
-                    <input type="number" id="dueAmount" class="w-full" placeholder="Enter due amount" required>
-                </div>
-                
-                <div>
-                    <label for="dueDate" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-calendar mr-1"></i>Due Date
-                    </label>
-                    <input type="number" id="dueDate" class="w-full" min="1" max="31" placeholder="Day of month" required>
-                </div>
-                
-                <div>
-                    <label for="installment" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-money-bill mr-1"></i>Fixed Installment
-                    </label>
-                    <input type="number" id="installment" class="w-full" placeholder="Enter installment amount" required>
-                </div>
-                
-                <div class="flex justify-end pt-3 gap-2">
-                    <button type="button" id="cancelAccountBtn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-times mr-1"></i>Cancel
-                    </button>
-                    <button type="submit" class="custom-btn text-white px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-save mr-1"></i>Save
-                    </button>
-                </div>
-            </form>
+
+    <nav class="flex gap-1 pb-2" id="tabBar">
+      <button class="tab-btn active" data-tab="overview"><i class="fas fa-house"></i><span>Home</span></button>
+      <button class="tab-btn" data-tab="accounts"><i class="fas fa-credit-card"></i><span>Cards</span></button>
+      <button class="tab-btn" data-tab="expenses"><i class="fas fa-receipt"></i><span>Bills</span></button>
+      <button class="tab-btn" data-tab="income"><i class="fas fa-money-bill-wave"></i><span>Income</span></button>
+      <button class="tab-btn" data-tab="insights"><i class="fas fa-brain"></i><span>Insights</span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================= MAIN ============================= -->
+<main class="max-w-7xl mx-auto px-3 pt-3 pb-16">
+
+  <!-- ======================= OVERVIEW ======================= -->
+  <section id="tab-overview" class="tab-panel space-y-3 fade-in">
+
+    <!-- Health Score -->
+    <div class="surface p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-[13px] font-bold flex items-center gap-1.5">
+          <i class="fas fa-heart-pulse" style="color:#ef4444"></i> Financial Health
+        </h2>
+        <span id="healthGrade" class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+              style="background:var(--chip); color:var(--muted)">—</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="relative w-[92px] h-[92px] flex-shrink-0">
+          <svg viewBox="0 0 36 36" class="w-[92px] h-[92px] -rotate-90">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="3.2"></circle>
+            <circle id="healthRing" cx="18" cy="18" r="15.9" fill="none" stroke="#10b981"
+                    stroke-width="3.2" stroke-linecap="round" pathLength="100"
+                    stroke-dasharray="0 100" style="transition:stroke-dasharray .8s cubic-bezier(.4,0,.2,1)"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="healthScore" class="text-[22px] font-extrabold leading-none">0</span>
+            <span class="text-[9px] txt-muted">/ 100</span>
+          </div>
         </div>
-    </div>
-    
-    <!-- Modal for Adding/Editing Expense -->
-    <div id="expenseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-        <div class="bg-white rounded-lg w-full max-w-md p-6">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold flex items-center" id="expenseModalTitle">
-                    <i class="fas fa-receipt mr-2"></i>
-                    Add Expense
-                </h3>
-                <button id="closeExpenseModal" class="text-gray-500 hover:text-gray-700">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <form id="expenseForm" class="space-y-3">
-                <input type="hidden" id="expenseRowIndex" value="">
-                
-                <div>
-                    <label for="expenseCategory" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-tag mr-1"></i>Category
-                    </label>
-                    <select id="expenseCategory" class="w-full" required>
-                        <option value="">Select Category</option>
-                        <option value="Rent">🏠 Rent</option>
-                        <option value="Parking">🚗 Parking</option>
-                        <option value="Utility">⚡ Utility</option>
-                        <option value="Borrowed">💸 Borrowed</option>
-                        <option value="Household">🏡 Household</option>
-                        <option value="Fuel">⛽ Fuel</option>
-                        <option value="Other">📝 Other</option>
-                    </select>
-                </div>
-                
-                <div>
-                    <label for="expenseAmount" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-money-bill mr-1"></i>Amount
-                    </label>
-                    <input type="number" id="expenseAmount" class="w-full" placeholder="Enter amount" required>
-                </div>
-                
-                <div>
-                    <label for="expenseDueDate" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-calendar mr-1"></i>Due Date
-                    </label>
-                    <input type="number" id="expenseDueDate" class="w-full" min="1" max="31" placeholder="Day of month" required>
-                </div>
-                
-                <div class="flex justify-end pt-3 gap-2">
-                    <button type="button" id="cancelExpenseBtn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-times mr-1"></i>Cancel
-                    </button>
-                    <button type="submit" class="custom-btn text-white px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-save mr-1"></i>Save
-                    </button>
-                </div>
-            </form>
+
+        <div class="flex-1 space-y-2.5" id="healthBreakdown">
+          <!-- populated by JS -->
         </div>
+      </div>
     </div>
-    
-    <!-- Modal for Adding/Editing Income -->
-    <div id="incomeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-        <div class="bg-white rounded-lg w-full max-w-md p-6">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold flex items-center" id="incomeModalTitle">
-                    <i class="fas fa-money-bill-wave mr-2"></i>
-                    Add Income
-                </h3>
-                <button id="closeIncomeModal" class="text-gray-500 hover:text-gray-700">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <form id="incomeForm" class="space-y-3">
-                <input type="hidden" id="incomeRowIndex" value="">
-                
-                <div>
-                    <label for="incomeSource" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-briefcase mr-1"></i>Source
-                    </label>
-                    <input type="text" id="incomeSource" class="w-full" placeholder="Enter income source" required>
-                </div>
-                
-                <div>
-                    <label for="incomeAmount" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-money-bill mr-1"></i>Amount
-                    </label>
-                    <input type="number" id="incomeAmount" class="w-full" placeholder="Enter amount" required>
-                </div>
-                
-                <div>
-                    <label for="incomeDate" class="block text-sm font-medium text-gray-700 mb-1">
-                        <i class="fas fa-calendar mr-1"></i>Date
-                    </label>
-                    <input type="date" id="incomeDate" class="w-full" required>
-                </div>
-                
-                <div class="flex justify-end pt-3 gap-2">
-                    <button type="button" id="cancelIncomeBtn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-times mr-1"></i>Cancel
-                    </button>
-                    <button type="submit" class="custom-btn text-white px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-save mr-1"></i>Save
-                    </button>
-                </div>
-            </form>
+
+    <!-- Quick Add -->
+    <div class="surface p-3">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-[13px] font-bold flex items-center gap-1.5">
+          <i class="fas fa-bolt" style="color:#f59e0b"></i> Quick Add
+        </h2>
+        <span class="text-[10px] txt-muted">Enter "Paid" → adds to Available</span>
+      </div>
+      <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1" id="quickAddContainer">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Summary Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <div class="surface p-3 text-center">
+        <div class="w-8 h-8 rounded-xl mx-auto mb-1.5 flex items-center justify-center" style="background:rgba(239,68,68,.12); color:#ef4444">
+          <i class="fas fa-credit-card text-[13px]"></i>
         </div>
+        <div class="text-[15px] font-extrabold" id="totalCreditCardDebt" style="color:#ef4444">د.إ0</div>
+        <div class="text-[10px] txt-muted">Card Debt</div>
+        <div class="text-[9px] txt-muted mt-0.5" id="creditUtilizationPercent">0% util</div>
+      </div>
+
+      <div class="surface p-3 text-center">
+        <div class="w-8 h-8 rounded-xl mx-auto mb-1.5 flex items-center justify-center" style="background:rgba(79,70,229,.12); color:#4F46E5">
+          <i class="fas fa-hand-holding-dollar text-[13px]"></i>
+        </div>
+        <div class="text-[15px] font-extrabold" id="totalLoanDebt" style="color:#4F46E5">د.إ0</div>
+        <div class="text-[10px] txt-muted">Personal Loan</div>
+      </div>
+
+      <div class="surface p-3 text-center">
+        <div class="w-8 h-8 rounded-xl mx-auto mb-1.5 flex items-center justify-center" style="background:rgba(59,130,246,.12); color:#3b82f6">
+          <i class="fas fa-file-invoice-dollar text-[13px]"></i>
+        </div>
+        <div class="text-[15px] font-extrabold" id="totalMonthlyExpenses" style="color:#3b82f6">د.إ0</div>
+        <div class="text-[10px] txt-muted">Expenses</div>
+      </div>
+
+      <div class="surface p-3 text-center">
+        <div class="w-8 h-8 rounded-xl mx-auto mb-1.5 flex items-center justify-center" style="background:rgba(16,185,129,.12); color:#10b981">
+          <i class="fas fa-money-bill-wave text-[13px]"></i>
+        </div>
+        <div class="text-[15px] font-extrabold" id="totalMonthlyIncome" style="color:#10b981">د.إ0</div>
+        <div class="text-[10px] txt-muted">Income</div>
+      </div>
+
+      <div class="surface p-3 text-center">
+        <div class="w-8 h-8 rounded-xl mx-auto mb-1.5 flex items-center justify-center" style="background:rgba(139,92,246,.12); color:#8b5cf6">
+          <i class="fas fa-piggy-bank text-[13px]"></i>
+        </div>
+        <div class="text-[15px] font-extrabold" id="monthlySavings" style="color:#8b5cf6">د.إ0</div>
+        <div class="text-[10px] txt-muted">Savings</div>
+      </div>
+
+      <div class="surface p-3 text-center">
+        <div class="w-8 h-8 rounded-xl mx-auto mb-1.5 flex items-center justify-center" style="background:rgba(6,182,212,.12); color:#06b6d4">
+          <i class="fas fa-water text-[13px]"></i>
+        </div>
+        <div class="text-[15px] font-extrabold" id="cashFlow" style="color:#06b6d4">د.إ0</div>
+        <div class="text-[10px] txt-muted">Cash Flow</div>
+      </div>
     </div>
-    
-    <!-- Toast Notification -->
-    <div id="toast" class="toast">
-        <span id="toastMessage">Operation successful!</span>
+
+    <!-- Advanced Metrics -->
+    <div class="surface p-3">
+      <h2 class="text-[13px] font-bold flex items-center gap-1.5 mb-2.5">
+        <i class="fas fa-chart-pie" style="color:#1A4876"></i> Advanced Metrics
+      </h2>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="advancedMetrics">
+        <!-- populated by JS -->
+      </div>
     </div>
-    
-    <script>
-        // Configuration
-        const API_URL = 'https://script.google.com/macros/s/AKfycbwngb8Ka97Re88mDNaT60W-b_Ts4VQTf0DKSrJVUXra1Za8OtdNbG4gmrWIwfSSXaz9Rg/exec';
-        
-        // Global variables
-        let financeData = {
-            creditCards: [],
-            expenses: [],
-            income: [],
-            history: []
-        };
-        let charts = {};
-        
-        // Bank color mapping
-        const bankColors = {
-            'ENBD': '#27408B',
-            'EI': '#9b1b9d',
-            'ADCB': '#ff2500',
-            'MASHREQ': '#ff8c00'
-        };
-        
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeEventListeners();
-            loadFinanceData();
-        });
-        
-        // Initialize event listeners
-        function initializeEventListeners() {
-            // Theme toggle
-            document.getElementById('toggleThemeBtn').addEventListener('click', toggleTheme);
-            
-            // Refresh button
-            document.getElementById('refreshDataBtn').addEventListener('click', loadFinanceData);
-            
-            // Add buttons
-            document.getElementById('addAccountBtn').addEventListener('click', () => showAccountModal());
-            document.getElementById('addExpenseBtn').addEventListener('click', () => showExpenseModal());
-            document.getElementById('addIncomeBtn').addEventListener('click', () => showIncomeModal());
-            document.getElementById('saveHistoryBtn').addEventListener('click', saveCurrentMonthHistory);
-            
-            // Modal close buttons
-            document.getElementById('closeAccountModal').addEventListener('click', () => hideModal('accountModal'));
-            document.getElementById('cancelAccountBtn').addEventListener('click', () => hideModal('accountModal'));
-            document.getElementById('closeExpenseModal').addEventListener('click', () => hideModal('expenseModal'));
-            document.getElementById('cancelExpenseBtn').addEventListener('click', () => hideModal('expenseModal'));
-            document.getElementById('closeIncomeModal').addEventListener('click', () => hideModal('incomeModal'));
-            document.getElementById('cancelIncomeBtn').addEventListener('click', () => hideModal('incomeModal'));
-            
-            // Form submissions
-            document.getElementById('accountForm').addEventListener('submit', handleAccountSubmit);
-            document.getElementById('expenseForm').addEventListener('submit', handleExpenseSubmit);
-            document.getElementById('incomeForm').addEventListener('submit', handleIncomeSubmit);
-            
-            // Auto-calculate outstanding when limit or available changes
-            document.getElementById('limit').addEventListener('input', calculateOutstanding);
-            document.getElementById('available').addEventListener('input', calculateOutstanding);
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="surface p-3">
+        <h3 class="text-[12px] font-bold flex items-center gap-1.5 mb-2">
+          <i class="fas fa-chart-bar" style="color:#1A4876"></i> Credit Utilization
+        </h3>
+        <div class="h-[210px]"><canvas id="utilizationChart"></canvas></div>
+      </div>
+
+      <div class="surface p-3">
+        <h3 class="text-[12px] font-bold flex items-center gap-1.5 mb-2">
+          <i class="fas fa-chart-line" style="color:#1A4876"></i> 6-Month Cash Flow Projection
+        </h3>
+        <div class="h-[210px]"><canvas id="cashFlowTrendChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- AI Insights preview -->
+    <div class="surface p-3">
+      <h2 class="text-[13px] font-bold flex items-center gap-1.5 mb-2.5">
+        <i class="fas fa-wand-magic-sparkles" style="color:#8b5cf6"></i> AI Recommendations
+      </h2>
+      <div class="space-y-2" id="aiInsightsPreview">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ACCOUNTS ======================= -->
+  <section id="tab-accounts" class="tab-panel hidden space-y-3 fade-in">
+    <div class="flex items-center justify-between">
+      <h2 class="text-[15px] font-bold flex items-center gap-1.5">
+        <i class="fas fa-credit-card" style="color:#1A4876"></i> Cards &amp; Loans
+      </h2>
+      <button class="btn-primary text-[12px] font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5" id="addAccountBtn">
+        <i class="fas fa-plus"></i> Add
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="accountTotals">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="space-y-2.5" id="accountsList">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- ======================= EXPENSES ======================= -->
+  <section id="tab-expenses" class="tab-panel hidden space-y-3 fade-in">
+    <div class="flex items-center justify-between">
+      <h2 class="text-[15px] font-bold flex items-center gap-1.5">
+        <i class="fas fa-receipt" style="color:#1A4876"></i> Monthly Expenses
+      </h2>
+      <button class="btn-primary text-[12px] font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5" id="addExpenseBtn">
+        <i class="fas fa-plus"></i> Add
+      </button>
+    </div>
+
+    <div class="surface p-3 flex items-center justify-between">
+      <span class="text-[12px] font-semibold txt-muted">Total Monthly Expenses</span>
+      <span class="text-[17px] font-extrabold" id="totalExpenseAmount" style="color:#3b82f6">د.إ0</span>
+    </div>
+
+    <div class="space-y-2" id="expensesList">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- ======================= INCOME ======================= -->
+  <section id="tab-income" class="tab-panel hidden space-y-3 fade-in">
+    <div class="flex items-center justify-between">
+      <h2 class="text-[15px] font-bold flex items-center gap-1.5">
+        <i class="fas fa-money-bill-wave" style="color:#1A4876"></i> Monthly Income
+      </h2>
+      <button class="btn-primary text-[12px] font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5" id="addIncomeBtn">
+        <i class="fas fa-plus"></i> Add
+      </button>
+    </div>
+
+    <div class="surface p-3 flex items-center justify-between">
+      <span class="text-[12px] font-semibold txt-muted">Total Monthly Income</span>
+      <span class="text-[17px] font-extrabold" id="totalIncomeAmount" style="color:#10b981">د.إ0</span>
+    </div>
+
+    <div class="space-y-2" id="incomeList">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- ======================= INSIGHTS ======================= -->
+  <section id="tab-insights" class="tab-panel hidden space-y-3 fade-in">
+
+    <!-- Before vs Current -->
+    <div class="surface p-3">
+      <h2 class="text-[13px] font-bold flex items-center gap-1.5 mb-2.5">
+        <i class="fas fa-arrow-right-arrow-left" style="color:#1A4876"></i> Before vs Current
+      </h2>
+      <div id="beforeAfter" class="space-y-2">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- History Chart -->
+    <div class="surface p-3">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-[12px] font-bold flex items-center gap-1.5">
+          <i class="fas fa-chart-area" style="color:#1A4876"></i> Financial History
+        </h3>
+        <span class="text-[9px] txt-muted">auto-saved</span>
+      </div>
+      <div class="h-[230px]"><canvas id="historyChart"></canvas></div>
+    </div>
+
+    <!-- Debt Payoff -->
+    <div class="surface p-3">
+      <h3 class="text-[12px] font-bold flex items-center gap-1.5 mb-2">
+        <i class="fas fa-bullseye" style="color:#1A4876"></i> Debt Payoff Plan (Avalanche)
+      </h3>
+      <div class="space-y-2" id="debtPayoffPlan">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Payoff Chart -->
+    <div class="surface p-3">
+      <h3 class="text-[12px] font-bold flex items-center gap-1.5 mb-2">
+        <i class="fas fa-hourglass-half" style="color:#1A4876"></i> Months to Payoff
+      </h3>
+      <div class="h-[210px]"><canvas id="paymentForecastChart"></canvas></div>
+    </div>
+
+    <!-- Full AI Insights -->
+    <div class="surface p-3">
+      <h2 class="text-[13px] font-bold flex items-center gap-1.5 mb-2.5">
+        <i class="fas fa-brain" style="color:#8b5cf6"></i> Full Analysis
+      </h2>
+      <div class="space-y-2" id="aiInsightsFull">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================= ACCOUNT MODAL ============================= -->
+<div id="accountModal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-[15px] font-bold flex items-center gap-2" id="accountModalTitle">
+        <i class="fas fa-plus"></i> Add Account
+      </h3>
+      <button class="icon-btn" id="closeAccountModal"><i class="fas fa-times"></i></button>
+    </div>
+
+    <form id="accountForm" class="space-y-3">
+      <input type="hidden" id="accountRowIndex">
+
+      <div>
+        <label>Account Type</label>
+        <select id="accountType" required>
+          <option value="Credit Card">💳 Credit Card</option>
+          <option value="Tabby">⚡ Tabby / BNPL</option>
+          <option value="Personal Loan">🏦 Personal Loan</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Bank / Name</label>
+        <input type="text" id="accountBank" placeholder="e.g. ENBD, Tabby, ADCB" required>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label>Limit / Principal</label>
+          <input type="number" id="accountLimit" placeholder="0" step="0.01" required>
+        </div>
+        <div>
+          <label>Outstanding</label>
+          <input type="number" id="accountOutstanding" placeholder="0" step="0.01" required>
+        </div>
+      </div>
+
+      <div class="surface-2 p-2.5 flex items-center justify-between">
+        <span class="text-[11px] txt-muted">Available (auto)</span>
+        <span class="text-[13px] font-bold" id="accountAvailablePreview" style="color:#10b981">د.إ0</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label>Due Amount</label>
+          <input type="number" id="accountDueAmount" placeholder="0" step="0.01">
+        </div>
+        <div>
+          <label>Due Day (1-31)</label>
+          <input type="number" id="accountDueDate" placeholder="15" min="1" max="31">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label>Monthly Installment</label>
+          <input type="number" id="accountInstallment" placeholder="0" step="0.01">
+        </div>
+        <div>
+          <label>APR % (optional)</label>
+          <input type="number" id="accountApr" placeholder="e.g. 24" step="0.01">
+        </div>
+      </div>
+
+      <div>
+        <label>Notes</label>
+        <input type="text" id="accountNotes" placeholder="Optional note">
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-[13px] font-semibold" id="cancelAccountBtn">Cancel</button>
+        <button type="submit" class="btn-primary flex-1 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5">
+          <i class="fas fa-check"></i> Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================= EXPENSE MODAL ============================= -->
+<div id="expenseModal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-[15px] font-bold flex items-center gap-2" id="expenseModalTitle">
+        <i class="fas fa-plus"></i> Add Expense
+      </h3>
+      <button class="icon-btn" id="closeExpenseModal"><i class="fas fa-times"></i></button>
+    </div>
+
+    <form id="expenseForm" class="space-y-3">
+      <input type="hidden" id="expenseRowIndex">
+
+      <div>
+        <label>Category</label>
+        <select id="expenseCategory" required>
+          <option value="">Select category…</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Details / Sub-category</label>
+        <input type="text" id="expenseSubcategory" placeholder="e.g. DEWA, Salik, From Ahmed">
+        <p class="text-[10px] txt-muted mt-1" id="expenseSubHint"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label>Amount</label>
+          <input type="number" id="expenseAmount" placeholder="0" step="0.01" required>
+        </div>
+        <div>
+          <label>Due Day (1-31)</label>
+          <input type="number" id="expenseDueDate" placeholder="15" min="1" max="31" required>
+        </div>
+      </div>
+
+      <div>
+        <label>Notes</label>
+        <input type="text" id="expenseNotes" placeholder="Optional note">
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-[13px] font-semibold" id="cancelExpenseBtn">Cancel</button>
+        <button type="submit" class="btn-primary flex-1 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5">
+          <i class="fas fa-check"></i> Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================= INCOME MODAL ============================= -->
+<div id="incomeModal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-[15px] font-bold flex items-center gap-2" id="incomeModalTitle">
+        <i class="fas fa-plus"></i> Add Income
+      </h3>
+      <button class="icon-btn" id="closeIncomeModal"><i class="fas fa-times"></i></button>
+    </div>
+
+    <form id="incomeForm" class="space-y-3">
+      <input type="hidden" id="incomeRowIndex">
+
+      <div>
+        <label>Source</label>
+        <input type="text" id="incomeSource" placeholder="e.g. Salary, Freelance" required>
+      </div>
+
+      <div>
+        <label>Amount</label>
+        <input type="number" id="incomeAmount" placeholder="0" step="0.01" required>
+      </div>
+
+      <div>
+        <label>Date</label>
+        <input type="date" id="incomeDate" required>
+      </div>
+
+      <div>
+        <label>Notes</label>
+        <input type="text" id="incomeNotes" placeholder="Optional note">
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-[13px] font-semibold" id="cancelIncomeBtn">Cancel</button>
+        <button type="submit" class="btn-primary flex-1 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5">
+          <i class="fas fa-check"></i> Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================= CONFIRM MODAL ============================= -->
+<div id="confirmModal" class="modal-backdrop hidden">
+  <div class="modal-sheet" style="max-width:380px">
+    <div class="text-center">
+      <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center"
+           style="background:rgba(239,68,68,.12); color:#ef4444">
+        <i class="fas fa-triangle-exclamation text-lg"></i>
+      </div>
+      <h3 class="text-[15px] font-bold mb-1" id="confirmTitle">Confirm</h3>
+      <p class="text-[13px] txt-muted mb-5" id="confirmMessage">Are you sure?</p>
+      <div class="flex gap-2">
+        <button type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-[13px] font-semibold" id="confirmNo">Cancel</button>
+        <button type="button" class="flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-white"
+                style="background:#ef4444" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= TOAST ============================= -->
+<div id="toast" class="toast"><span id="toastMessage">Done</span></div>
+
+<script>
+/* =====================================================================
+   FINANCE DASHBOARD — CLIENT LOGIC
+   ===================================================================== */
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbwBKFBLV1ayE1-RIsdbr11-dZ0yGcFxnwkyoOJXnQrH-vbtSH1sjTCQzBlJTdyufOeOXA/exec';
+
+/* ---------- State ---------- */
+let financeData = { creditCards: [], expenses: [], income: [], history: [] };
+let charts = {};
+let currentTab = 'overview';
+let metrics = {};
+let historyTimer = null;
+let isBusy = false;
+
+/* ---------- Category config ---------- */
+const EXPENSE_CATEGORIES = {
+  'Rent':          { icon: 'fa-house',              color: '#6366f1', hint: 'e.g. Monthly rent, Ejari, Maintenance' },
+  'Parking':       { icon: 'fa-square-parking',     color: '#f59e0b', hint: 'e.g. Salik, RTA, Building parking' },
+  'Utility':       { icon: 'fa-bolt',               color: '#eab308', hint: 'e.g. DEWA, SEWA, Internet, Gas' },
+  'Borrowed':      { icon: 'fa-hand-holding-dollar',color: '#ef4444', hint: 'e.g. From Ahmed, Bank loan, Family' },
+  'Household':     { icon: 'fa-house-chimney',      color: '#14b8a6', hint: 'e.g. Cleaning, Maintenance, Furniture' },
+  'Fuel':          { icon: 'fa-gas-pump',           color: '#f97316', hint: 'e.g. ENOC, ADNOC, Emarat' },
+  'Food':          { icon: 'fa-utensils',           color: '#ec4899', hint: 'e.g. Dining out, Delivery, Cafes' },
+  'Groceries':     { icon: 'fa-cart-shopping',      color: '#22c55e', hint: 'e.g. Carrefour, Lulu, Spinneys' },
+  'Telecom':       { icon: 'fa-mobile-screen',      color: '#8b5cf6', hint: 'e.g. Etisalat, du, Home internet' },
+  'Health':        { icon: 'fa-heart-pulse',        color: '#f43f5e', hint: 'e.g. Insurance, Pharmacy, Clinic' },
+  'Education':     { icon: 'fa-graduation-cap',     color: '#0ea5e9', hint: 'e.g. School fees, Courses, Books' },
+  'Entertainment': { icon: 'fa-film',               color: '#a855f7', hint: 'e.g. Netflix, Cinema, Subscriptions' },
+  'Other':         { icon: 'fa-ellipsis',           color: '#64748b', hint: 'Describe the expense' }
+};
+
+/* ---------- Helpers ---------- */
+function escapeHtml(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function toNum(v) {
+  const n = parseFloat(String(v === null || v === undefined ? '' : v).replace(/,/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+function formatCurrency(amount) {
+  const v = toNum(amount);
+  return 'د.إ' + v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function formatCompact(amount) {
+  const v = toNum(amount);
+  const abs = Math.abs(v);
+  if (abs >= 1000000) return 'د.إ' + (v / 1000000).toFixed(1) + 'M';
+  if (abs >= 10000) return 'د.إ' + (v / 1000).toFixed(1) + 'K';
+  return formatCurrency(v);
+}
+
+function monthKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function formatMonth(key) {
+  const parts = String(key || '').split('-');
+  if (parts.length < 2) return key || '';
+  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const m = parseInt(parts[1], 10) - 1;
+  return (names[m] || '') + ' ' + parts[0];
+}
+
+function shadeColor(hex, percent) {
+  let h = String(hex).replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const num = parseInt(h, 16);
+  let r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * (100 + percent) / 100)));
+  g = Math.max(0, Math.min(255, Math.round(g * (100 + percent) / 100)));
+  b = Math.max(0, Math.min(255, Math.round(b * (100 + percent) / 100)));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function accountColor(account) {
+  const bank = String(account.bank || '').toLowerCase();
+  const type = String(account.type || '').toLowerCase();
+  if (bank.indexOf('tabby') !== -1) return '#11C29B';
+  if (type.indexOf('loan') !== -1) return '#4F46E5';
+  if (bank.indexOf('enbd') !== -1 || bank.indexOf('emirates nbd') !== -1) return '#27408B';
+  if (bank.indexOf('adcb') !== -1 || bank.indexOf('abu dhabi commercial') !== -1) return '#ff2500';
+  if (bank.indexOf('mashreq') !== -1) return '#ff8c00';
+  if (bank.indexOf('emirates islamic') !== -1 || bank.startsWith('ei')) return '#9b1b9d';
+  return '#64748B';
+}
+
+function accountIcon(account) {
+  const bank = String(account.bank || '').toLowerCase();
+  const type = String(account.type || '').toLowerCase();
+  if (bank.indexOf('tabby') !== -1) return 'fa-bolt';
+  if (type.indexOf('loan') !== -1) return 'fa-hand-holding-dollar';
+  return 'fa-credit-card';
+}
+
+function isLoan(account) {
+  return String(account.type || '').toLowerCase().indexOf('loan') !== -1;
+}
+
+/* ---------- API ---------- */
+async function apiGet(action, params) {
+  const url = new URL(API_URL);
+  url.searchParams.set('action', action);
+  if (params) Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
+  const res = await fetch(url.toString(), { method: 'GET' });
+  return await res.json();
+}
+
+async function apiPost(action, payload) {
+  const body = new URLSearchParams();
+  body.set('action', action);
+  if (payload) {
+    Object.keys(payload).forEach(k => {
+      if (payload[k] !== undefined && payload[k] !== null) body.set(k, payload[k]);
+    });
+  }
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: body.toString()
+  });
+  return await res.json();
+}
+
+/* ---------- Boot ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  initTheme();
+  buildExpenseCategoryOptions();
+  bindEvents();
+  loadFinanceData();
+});
+
+function bindEvents() {
+  document.getElementById('toggleThemeBtn').addEventListener('click', toggleTheme);
+  document.getElementById('refreshDataBtn').addEventListener('click', () => loadFinanceData(true));
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('addAccountBtn').addEventListener('click', () => openAccountModal());
+  document.getElementById('addExpenseBtn').addEventListener('click', () => openExpenseModal());
+  document.getElementById('addIncomeBtn').addEventListener('click', () => openIncomeModal());
+
+  document.getElementById('closeAccountModal').addEventListener('click', () => closeModal('accountModal'));
+  document.getElementById('cancelAccountBtn').addEventListener('click', () => closeModal('accountModal'));
+  document.getElementById('closeExpenseModal').addEventListener('click', () => closeModal('expenseModal'));
+  document.getElementById('cancelExpenseBtn').addEventListener('click', () => closeModal('expenseModal'));
+  document.getElementById('closeIncomeModal').addEventListener('click', () => closeModal('incomeModal'));
+  document.getElementById('cancelIncomeBtn').addEventListener('click', () => closeModal('incomeModal'));
+
+  document.getElementById('accountForm').addEventListener('submit', handleAccountSubmit);
+  document.getElementById('expenseForm').addEventListener('submit', handleExpenseSubmit);
+  document.getElementById('incomeForm').addEventListener('submit', handleIncomeSubmit);
+
+  // Live preview of available
+  document.getElementById('accountLimit').addEventListener('input', updateAccountAvailablePreview);
+  document.getElementById('accountOutstanding').addEventListener('input', updateAccountAvailablePreview);
+
+  // Expense category -> sub hint
+  document.getElementById('expenseCategory').addEventListener('change', function () {
+    const cfg = EXPENSE_CATEGORIES[this.value];
+    const hint = document.getElementById('expenseSubHint');
+    const sub = document.getElementById('expenseSubcategory');
+    if (cfg) {
+      hint.textContent = cfg.hint;
+      sub.placeholder = cfg.hint;
+    } else {
+      hint.textContent = '';
+      sub.placeholder = 'Details';
+    }
+  });
+
+  // Confirm modal
+  document.getElementById('confirmNo').addEventListener('click', () => resolveConfirm(false));
+
+  // Delegated clicks (cards, expenses, income)
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const row = parseInt(btn.dataset.row, 10);
+
+    if (action === 'edit-account') openAccountModal(row);
+    if (action === 'delete-account') deleteAccount(row);
+    if (action === 'edit-expense') openExpenseModal(row);
+    if (action === 'delete-expense') deleteExpense(row);
+    if (action === 'edit-income') openIncomeModal(row);
+    if (action === 'delete-income') deleteIncome(row);
+  });
+}
+
+/* ---------- Theme ---------- */
+function initTheme() {
+  const saved = localStorage.getItem('financeTheme');
+  if (saved === 'dark') {
+    document.documentElement.classList.add('dark');
+    document.getElementById('toggleThemeBtn').innerHTML = '<i class="fas fa-sun"></i>';
+  }
+  updateChartTheme();
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('financeTheme', isDark ? 'dark' : 'light');
+  document.getElementById('toggleThemeBtn').innerHTML = isDark
+    ? '<i class="fas fa-sun"></i>'
+    : '<i class="fas fa-moon"></i>';
+  updateChartTheme();
+  refreshCharts();
+}
+
+function updateChartTheme() {
+  const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#64748b';
+  const border = getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e2e8f0';
+  if (window.Chart) {
+    Chart.defaults.color = muted;
+    Chart.defaults.borderColor = border;
+    Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+    Chart.defaults.font.size = 10;
+  }
+}
+
+/* ---------- Tabs ---------- */
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('hidden', p.id !== 'tab-' + tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  setTimeout(() => {
+    Object.keys(charts).forEach(k => {
+      try { if (charts[k]) charts[k].resize(); } catch (e) {}
+    });
+  }, 80);
+}
+
+/* ---------- Loading ---------- */
+async function loadFinanceData(showToast) {
+  try {
+    setBusy(true);
+    const result = await apiGet('getFinanceData');
+    if (result && result.success) {
+      financeData = normalizeData(result.data);
+      document.getElementById('lastUpdated').textContent =
+        'Updated ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      renderAll();
+      scheduleHistorySync(600);
+      if (showToast) showToast('Data refreshed', 'success');
+    } else {
+      showToast((result && result.error) ? result.error : 'Could not load data', 'error');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Network error — check your connection', 'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
+function normalizeData(d) {
+  d = d || {};
+  return {
+    creditCards: Array.isArray(d.creditCards) ? d.creditCards : [],
+    expenses: Array.isArray(d.expenses) ? d.expenses : [],
+    income: Array.isArray(d.income) ? d.income : [],
+    history: Array.isArray(d.history) ? d.history : []
+  };
+}
+
+function setBusy(v) {
+  isBusy = v;
+  const btn = document.getElementById('refreshDataBtn');
+  if (v) {
+    btn.innerHTML = '<span class="spinner"></span>';
+  } else {
+    btn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+  }
+}
+
+/* =====================================================================
+   METRICS ENGINE  (the "AI" part)
+   ===================================================================== */
+function computeMetrics() {
+  const accounts = financeData.creditCards || [];
+  const cards = accounts.filter(a => !isLoan(a));
+  const loans = accounts.filter(a => isLoan(a));
+
+  const totalLimit = cards.reduce((s, a) => s + toNum(a.limit), 0);
+  const ccDebt = cards.reduce((s, a) => s + toNum(a.outstanding), 0);
+  const loanDebt = loans.reduce((s, a) => s + toNum(a.outstanding), 0);
+  const totalDebt = ccDebt + loanDebt;
+  const totalAvailable = cards.reduce((s, a) => s + toNum(a.available), 0);
+  const totalInstallments = accounts.reduce((s, a) => s + toNum(a.installment), 0);
+  const totalDueAmount = accounts.reduce((s, a) => s + toNum(a.dueAmount), 0);
+
+  const totalExpenses = financeData.expenses.reduce((s, e) => s + toNum(e.amount), 0);
+  const totalIncome = financeData.income.reduce((s, i) => s + toNum(i.amount), 0);
+
+  const moneyOut = totalExpenses + totalInstallments;
+  const savings = totalIncome - moneyOut;
+  const savingsRate = totalIncome > 0 ? (savings / totalIncome) * 100 : 0;
+  const dti = totalIncome > 0 ? (totalInstallments / totalIncome) * 100 : 0;
+  const utilization = totalLimit > 0 ? (ccDebt / totalLimit) * 100 : 0;
+  const bufferMonths = moneyOut > 0 ? savings / moneyOut : 0;
+  const projectedDebtFree = totalInstallments > 0 ? Math.ceil(totalDebt / totalInstallments) : 0;
+
+  // Average utilization across cards
+  const cardsWithLimit = cards.filter(c => toNum(c.limit) > 0);
+  const avgUtil = cardsWithLimit.length
+    ? cardsWithLimit.reduce((s, c) => s + (toNum(c.outstanding) / toNum(c.limit)) * 100, 0) / cardsWithLimit.length
+    : 0;
+
+  // Weighted APR
+  const aprAccounts = accounts.filter(a => toNum(a.apr) > 0 && toNum(a.outstanding) > 0);
+  const annualInterest = aprAccounts.reduce((s, a) => s + toNum(a.outstanding) * (toNum(a.apr) / 100), 0);
+  const weightedApr = totalDebt > 0
+    ? aprAccounts.reduce((s, a) => s + toNum(a.outstanding) * toNum(a.apr), 0) / (aprAccounts.reduce((s, a) => s + toNum(a.outstanding), 0) || 1)
+    : 0;
+
+  // Health score components
+  const utilScore = utilization <= 30 ? 100 : Math.max(0, 100 - (utilization - 30) * (100 / 70));
+  const dtiScore = dti <= 20 ? 100 : Math.max(0, 100 - (dti - 20) * 2.5);
+  const savingsScore = Math.max(0, Math.min(100, savingsRate * 5));
+  const bufferScore = Math.max(0, Math.min(100, (bufferMonths / 6) * 100));
+
+  const healthScore = Math.round(
+    utilScore * 0.30 + dtiScore * 0.25 + savingsScore * 0.25 + bufferScore * 0.20
+  );
+
+  // Top expense category
+  const catTotals = {};
+  financeData.expenses.forEach(e => {
+    const c = e.category || 'Other';
+    catTotals[c] = (catTotals[c] || 0) + toNum(e.amount);
+  });
+  const topCategory = Object.keys(catTotals).sort((a, b) => catTotals[b] - catTotals[a])[0] || '—';
+  const topCategoryAmount = catTotals[topCategory] || 0;
+
+  // Upcoming dues (next 7 days)
+  const now = new Date();
+  const today = now.getDate();
+  const upcoming = [];
+  accounts.forEach(a => {
+    const day = parseInt(a.dueDate, 10);
+    if (!isNaN(day) && toNum(a.dueAmount) > 0) {
+      let diff = day - today;
+      if (diff < 0) diff += 31;
+      if (diff <= 7) upcoming.push({ bank: a.bank, amount: toNum(a.dueAmount), days: diff });
+    }
+  });
+
+  metrics = {
+    accounts, cards, loans,
+    totalLimit, ccDebt, loanDebt, totalDebt, totalAvailable,
+    totalInstallments, totalDueAmount,
+    totalExpenses, totalIncome, moneyOut, savings,
+    savingsRate, dti, utilization, avgUtil, bufferMonths, projectedDebtFree,
+    annualInterest, weightedApr,
+    healthScore, utilScore, dtiScore, savingsScore, bufferScore,
+    topCategory, topCategoryAmount, upcoming
+  };
+  return metrics;
+}
+
+/* =====================================================================
+   RENDER PIPELINE
+   ===================================================================== */
+function renderAll() {
+  computeMetrics();
+  renderOverviewNumbers();
+  renderHealth();
+  renderQuickAdd();
+  renderAdvancedMetrics();
+  renderAccounts();
+  renderExpenses();
+  renderIncome();
+  renderInsights();
+  renderBeforeAfter();
+  renderDebtPayoffPlan();
+  refreshCharts();
+}
+
+/* ---------- Overview numbers ---------- */
+function renderOverviewNumbers() {
+  const m = metrics;
+  document.getElementById('totalCreditCardDebt').textContent = formatCompact(m.ccDebt);
+  document.getElementById('creditUtilizationPercent').textContent = Math.round(m.utilization) + '% util';
+  document.getElementById('totalLoanDebt').textContent = formatCompact(m.loanDebt);
+  document.getElementById('totalMonthlyExpenses').textContent = formatCompact(m.totalExpenses);
+  document.getElementById('totalMonthlyIncome').textContent = formatCompact(m.totalIncome);
+  document.getElementById('monthlySavings').textContent = formatCompact(m.savings);
+  document.getElementById('cashFlow').textContent = formatCompact(m.savings);
+}
+
+/* ---------- Health ring ---------- */
+function renderHealth() {
+  const m = metrics;
+  const score = m.healthScore;
+  const ring = document.getElementById('healthRing');
+  const scoreEl = document.getElementById('healthScore');
+  const gradeEl = document.getElementById('healthGrade');
+
+  let color = '#10b981';
+  let grade = 'Excellent';
+  if (score < 40) { color = '#ef4444'; grade = 'Needs Work'; }
+  else if (score < 60) { color = '#f59e0b'; grade = 'Fair'; }
+  else if (score < 80) { color = '#3b82f6'; grade = 'Good'; }
+
+  ring.setAttribute('stroke', color);
+  ring.setAttribute('stroke-dasharray', score + ' 100');
+  scoreEl.textContent = score;
+  gradeEl.textContent = grade;
+  gradeEl.style.background = color + '20';
+  gradeEl.style.color = color;
+
+  const bars = [
+    { label: 'Utilization', value: Math.round(m.utilScore), raw: Math.round(m.utilization) + '%', color: '#ef4444' },
+    { label: 'Debt / Income', value: Math.round(m.dtiScore), raw: Math.round(m.dti) + '%', color: '#f59e0b' },
+    { label: 'Savings Rate', value: Math.round(m.savingsScore), raw: Math.round(m.savingsRate) + '%', color: '#8b5cf6' },
+    { label: 'Buffer', value: Math.round(m.bufferScore), raw: m.bufferMonths.toFixed(1) + ' mo', color: '#06b6d4' }
+  ];
+
+  document.getElementById('healthBreakdown').innerHTML = bars.map(b => {
+    const c = b.value >= 70 ? '#10b981' : b.value >= 40 ? '#f59e0b' : '#ef4444';
+    return `
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-semibold txt-muted">${b.label}</span>
+          <span class="text-[10px] font-bold" style="color:${c}">${b.raw}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${b.value}%; background:${c}"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ---------- Quick Add ---------- */
+function renderQuickAdd() {
+  const container = document.getElementById('quickAddContainer');
+  const accounts = financeData.creditCards;
+
+  if (!accounts.length) {
+    container.innerHTML = `
+      <div class="surface-2 p-4 text-center w-full">
+        <i class="fas fa-inbox text-2xl txt-muted mb-2"></i>
+        <p class="text-[12px] txt-muted">No accounts yet. Add your first card or loan from the Cards tab.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = accounts.map(a => {
+    const color = accountColor(a);
+    const dark = shadeColor(color, -18);
+    const icon = accountIcon(a);
+    return `
+      <div class="quick-card" style="background:linear-gradient(135deg,${color},${dark})">
+        <div class="flex items-start justify-between gap-2 relative z-10">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <i class="fas ${icon} text-[11px] opacity-80"></i>
+              <span class="font-extrabold text-[13px] truncate">${escapeHtml(a.bank || '—')}</span>
+            </div>
+            <div class="text-white/70 text-[9px] mt-0.5">${escapeHtml(a.type || 'Credit Card')}</div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="font-extrabold text-[13px]">${formatCompact(a.outstanding)}</div>
+            <div class="text-white/70 text-[9px]">Outstanding</div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 grid grid-cols-2 gap-1.5 relative z-10">
+          <div>
+            <div class="text-white/75 text-[9px] font-semibold mb-0.5 text-center">Paid</div>
+            <input type="number" inputmode="decimal" step="0.01"
+                   class="qa-input" data-row="${a.rowIndex}" data-field="paid"
+                   value="${a.paid ? a.paid : ''}" placeholder="${a.paid ? a.paid : 0}">
+          </div>
+          <div>
+            <div class="text-white/75 text-[9px] font-semibold mb-0.5 text-center">Available</div>
+            <input type="number" inputmode="decimal" step="0.01"
+                   class="qa-input" data-row="${a.rowIndex}" data-field="available"
+                   value="${a.available ? a.available : ''}" placeholder="${a.available ? a.available : 0}">
+          </div>
+        </div>
+
+        <div class="text-white/70 text-[9px] mt-2 relative z-10 flex justify-between">
+          <span>Limit ${formatCompact(a.limit)}</span>
+          <span>${formatCompact(a.installment)}/mo</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  container.querySelectorAll('.qa-input').forEach(inp => {
+    inp.addEventListener('change', handleQuickInput);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    inp.addEventListener('focus', e => { e.target.select(); });
+  });
+}
+
+async function handleQuickInput(e) {
+  const inp = e.target;
+  const rowIndex = parseInt(inp.dataset.row, 10);
+  const field = inp.dataset.field;
+  const raw = inp.value;
+
+  if (raw === '' || isNaN(parseFloat(raw))) return;
+
+  try {
+    inp.disabled = true;
+    const result = await apiPost('updateFinanceCell', {
+      row: rowIndex, column: field, value: raw
+    });
+
+    if (result && result.success) {
+      const acct = financeData.creditCards.find(a => a.rowIndex === rowIndex);
+      if (acct && result.data) {
+        Object.assign(acct, result.data);
+      }
+      computeMetrics();
+      renderOverviewNumbers();
+      renderHealth();
+      renderQuickAdd();
+      renderAdvancedMetrics();
+      renderAccounts();
+      renderInsights();
+      renderBeforeAfter();
+      renderDebtPayoffPlan();
+      refreshCharts();
+      scheduleHistorySync(900);
+      showToast(field === 'paid' ? 'Payment applied ✓' : 'Balance updated ✓', 'success');
+    } else {
+      showToast((result && result.error) ? result.error : 'Update failed', 'error');
+      await loadFinanceData();
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Update failed', 'error');
+    await loadFinanceData();
+  } finally {
+    inp.disabled = false;
+  }
+}
+
+/* ---------- Advanced metrics ---------- */
+function renderAdvancedMetrics() {
+  const m = metrics;
+  const items = [
+    { label: 'Debt / Income', value: Math.round(m.dti) + '%', color: '#f59e0b', icon: 'fa-scale-balanced' },
+    { label: 'Savings Rate', value: Math.round(m.savingsRate) + '%', color: '#8b5cf6', icon: 'fa-piggy-bank' },
+    { label: 'Buffer', value: m.bufferMonths.toFixed(1) + ' mo', color: '#06b6d4', icon: 'fa-shield-halved' },
+    { label: 'Avg Utilization', value: Math.round(m.avgUtil) + '%', color: '#ef4444', icon: 'fa-credit-card' },
+    { label: 'Monthly Debt', value: formatCompact(m.totalInstallments), color: '#0ea5e9', icon: 'fa-calendar-check' },
+    { label: 'Debt-Free In', value: m.projectedDebtFree + ' mo', color: '#10b981', icon: 'fa-flag-checkered' }
+  ];
+
+  document.getElementById('advancedMetrics').innerHTML = items.map(i => `
+    <div class="surface-2 p-2.5 text-center">
+      <i class="fas ${i.icon} text-[11px] mb-1" style="color:${i.color}"></i>
+      <div class="text-[13px] font-extrabold leading-tight" style="color:${i.color}">${i.value}</div>
+      <div class="text-[9px] txt-muted leading-tight mt-0.5">${i.label}</div>
+    </div>`).join('');
+}
+
+/* ---------- Accounts list ---------- */
+function renderAccounts() {
+  const m = metrics;
+
+  // Totals strip
+  document.getElementById('accountTotals').innerHTML = `
+    <div class="surface-2 p-2.5 text-center">
+      <div class="text-[9px] txt-muted">Total Limit</div>
+      <div class="text-[13px] font-extrabold">${formatCompact(m.totalLimit)}</div>
+    </div>
+    <div class="surface-2 p-2.5 text-center">
+      <div class="text-[9px] txt-muted">Outstanding</div>
+      <div class="text-[13px] font-extrabold" style="color:#ef4444">${formatCompact(m.totalDebt)}</div>
+    </div>
+    <div class="surface-2 p-2.5 text-center">
+      <div class="text-[9px] txt-muted">Available</div>
+      <div class="text-[13px] font-extrabold" style="color:#10b981">${formatCompact(m.totalAvailable)}</div>
+    </div>
+    <div class="surface-2 p-2.5 text-center">
+      <div class="text-[9px] txt-muted">Monthly Due</div>
+      <div class="text-[13px] font-extrabold" style="color:#0ea5e9">${formatCompact(m.totalInstallments)}</div>
+    </div>`;
+
+  const list = document.getElementById('accountsList');
+
+  if (!financeData.creditCards.length) {
+    list.innerHTML = emptyState('fa-credit-card', 'No accounts yet', 'Add your first credit card or loan to start tracking.');
+    return;
+  }
+
+  list.innerHTML = financeData.creditCards.map(a => {
+    const color = accountColor(a);
+    const icon = accountIcon(a);
+    const limit = toNum(a.limit);
+    const outstanding = toNum(a.outstanding);
+    const util = limit > 0 ? Math.min(100, Math.round((outstanding / limit) * 100)) : 0;
+    const utilColor = util > 70 ? '#ef4444' : util > 30 ? '#f59e0b' : '#10b981';
+
+    return `
+      <div class="surface p-3 fade-in">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white flex-shrink-0"
+               style="background:${color}">
+            <i class="fas ${icon} text-[14px]"></i>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-[13px] truncate">${escapeHtml(a.bank || '—')}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                    style="background:${color}20; color:${color}">${escapeHtml(a.type || 'Credit Card')}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-2">
+              <div>
+                <div class="text-[9px] txt-muted">Limit</div>
+                <div class="text-[11px] font-bold">${formatCompact(limit)}</div>
+              </div>
+              <div>
+                <div class="text-[9px] txt-muted">Outstanding</div>
+                <div class="text-[11px] font-bold" style="color:#ef4444">${formatCompact(outstanding)}</div>
+              </div>
+              <div>
+                <div class="text-[9px] txt-muted">Available</div>
+                <div class="text-[11px] font-bold" style="color:#10b981">${formatCompact(toNum(a.available))}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-x-3 gap-y-1 mt-2 text-[10px] txt-muted">
+              <span><i class="fas fa-calendar-day mr-1"></i>Due ${formatCompact(a.dueAmount)}${a.dueDate ? ' · Day ' + escapeHtml(a.dueDate) : ''}</span>
+              <span><i class="fas fa-money-bill mr-1"></i>${formatCompact(a.installment)}/mo</span>
+              ${toNum(a.apr) > 0 ? '<span><i class="fas fa-percent mr-1"></i>' + escapeHtml(a.apr) + '% APR</span>' : ''}
+            </div>
+
+            <div class="mt-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[9px] txt-muted">Utilization</span>
+                <span class="text-[9px] font-bold" style="color:${utilColor}">${util}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${util}%; background:${utilColor}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-3 pt-2" style="border-top:1px solid var(--border)">
+          ${a.paid ? '<span class="text-[10px] font-semibold" style="color:#10b981"><i class="fas fa-check-circle mr-1"></i>Paid ' + formatCurrency(a.paid) + ' this month</span>' : '<span class="text-[10px] txt-muted">No payment recorded</span>'}
+          <div class="flex gap-1.5">
+            <button class="icon-btn" data-action="edit-account" data-row="${a.rowIndex}" title="Edit">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="icon-btn danger" data-action="delete-account" data-row="${a.rowIndex}" title="Delete">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ---------- Expenses ---------- */
+function renderExpenses() {
+  const list = document.getElementById('expensesList');
+  const total = financeData.expenses.reduce((s, e) => s + toNum(e.amount), 0);
+  document.getElementById('totalExpenseAmount').textContent = formatCurrency(total);
+
+  if (!financeData.expenses.length) {
+    list.innerHTML = emptyState('fa-receipt', 'No expenses yet', 'Add your recurring monthly bills to see where your money goes.');
+    return;
+  }
+
+  const sorted = financeData.expenses.slice().sort((a, b) => toNum(b.amount) - toNum(a.amount));
+
+  list.innerHTML = sorted.map(e => {
+    const cfg = EXPENSE_CATEGORIES[e.category] || { icon: 'fa-tag', color: '#64748b' };
+    return `
+      <div class="surface p-3 flex items-center gap-3 fade-in">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+             style="background:${cfg.color}18; color:${cfg.color}">
+          <i class="fas ${cfg.icon} text-[13px]"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-[13px] truncate">${escapeHtml(e.category)}</span>
+            ${e.subcategory ? '<span class="text-[10px] txt-muted truncate">· ' + escapeHtml(e.subcategory) + '</span>' : ''}
+          </div>
+          <div class="text-[10px] txt-muted mt-0.5">
+            <i class="fas fa-calendar-day mr-1"></i>Day ${escapeHtml(e.dueDate || '—')}
+            ${e.notes ? ' · ' + escapeHtml(e.notes) : ''}
+          </div>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <div class="font-extrabold text-[13px]" style="color:#3b82f6">${formatCurrency(e.amount)}</div>
+        </div>
+        <div class="flex flex-col gap-1 flex-shrink-0">
+          <button class="icon-btn" data-action="edit-expense" data-row="${e.rowIndex}" title="Edit">
+            <i class="fas fa-pen"></i>
+          </button>
+          <button class="icon-btn danger" data-action="delete-expense" data-row="${e.rowIndex}" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ---------- Income ---------- */
+function renderIncome() {
+  const list = document.getElementById('incomeList');
+  const total = financeData.income.reduce((s, i) => s + toNum(i.amount), 0);
+  document.getElementById('totalIncomeAmount').textContent = formatCurrency(total);
+
+  if (!financeData.income.length) {
+    list.innerHTML = emptyState('fa-money-bill-wave', 'No income yet', 'Add your salary and other income sources.');
+    return;
+  }
+
+  list.innerHTML = financeData.income.map(i => `
+    <div class="surface p-3 flex items-center gap-3 fade-in">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+           style="background:rgba(16,185,129,.12); color:#10b981">
+        <i class="fas fa-briefcase text-[13px]"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="font-bold text-[13px] truncate">${escapeHtml(i.source)}</div>
+        <div class="text-[10px] txt-muted mt-0.5">
+          <i class="fas fa-calendar mr-1"></i>${escapeHtml(i.date || '—')}
+          ${i.notes ? ' · ' + escapeHtml(i.notes) : ''}
+        </div>
+      </div>
+      <div class="font-extrabold text-[13px] flex-shrink-0" style="color:#10b981">${formatCurrency(i.amount)}</div>
+      <div class="flex flex-col gap-1 flex-shrink-0">
+        <button class="icon-btn" data-action="edit-income" data-row="${i.rowIndex}" title="Edit">
+          <i class="fas fa-pen"></i>
+        </button>
+        <button class="icon-btn danger" data-action="delete-income" data-row="${i.rowIndex}" title="Delete">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------- Debt Payoff Plan ---------- */
+function renderDebtPayoffPlan() {
+  const container = document.getElementById('debtPayoffPlan');
+  const accounts = financeData.creditCards.filter(a => toNum(a.outstanding) > 0);
+
+  if (!accounts.length) {
+    container.innerHTML = `
+      <div class="text-center py-5">
+        <i class="fas fa-trophy text-3xl mb-2" style="color:#10b981"></i>
+        <p class="text-[13px] font-bold" style="color:#10b981">You're debt-free!</p>
+        <p class="text-[11px] txt-muted mt-1">Nothing to pay off. Great work.</p>
+      </div>`;
+    return;
+  }
+
+  // Avalanche: highest APR first, then highest utilization
+  const sorted = accounts.slice().sort((a, b) => {
+    const aprA = toNum(a.apr), aprB = toNum(b.apr);
+    if (aprB !== aprA) return aprB - aprA;
+    const utilA = toNum(a.limit) > 0 ? toNum(a.outstanding) / toNum(a.limit) : 0;
+    const utilB = toNum(b.limit) > 0 ? toNum(b.outstanding) / toNum(b.limit) : 0;
+    return utilB - utilA;
+  });
+
+  container.innerHTML = sorted.map((a, idx) => {
+    const outstanding = toNum(a.outstanding);
+    const installment = toNum(a.installment);
+    const months = installment > 0 ? Math.ceil(outstanding / installment) : 0;
+    const color = accountColor(a);
+    const interest = toNum(a.apr) > 0 ? outstanding * (toNum(a.apr) / 100) * (months / 12) / 2 : 0;
+
+    return `
+      <div class="surface-2 p-3 flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-extrabold flex-shrink-0"
+             style="background:${color}">
+          ${idx + 1}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-[12px] truncate">${escapeHtml(a.bank)}</div>
+          <div class="text-[10px] txt-muted">
+            ${formatCompact(outstanding)} @ ${formatCompact(installment)}/mo
+            ${interest > 0 ? ' · ~' + formatCompact(interest) + ' interest' : ''}
+          </div>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <div class="font-extrabold text-[13px]" style="color:${color}">${months}</div>
+          <div class="text-[9px] txt-muted">months</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ---------- Before vs Current ---------- */
+function renderBeforeAfter() {
+  const container = document.getElementById('beforeAfter');
+  const m = metrics;
+
+  const sortedHistory = (financeData.history || []).slice()
+    .sort((a, b) => String(a.month).localeCompare(String(b.month)));
+  const currentMonth = monthKey(new Date());
+
+  const previous = sortedHistory.filter(h => String(h.month) < currentMonth).pop();
+
+  if (!previous) {
+    container.innerHTML = `
+      <div class="text-center py-4">
+        <i class="fas fa-clock-rotate-left text-2xl txt-muted mb-2"></i>
+        <p class="text-[12px] txt-muted">History builds up automatically every month.</p>
+        <p class="text-[10px] txt-muted mt-1">Come back next month to see your progress.</p>
+      </div>`;
+    return;
+  }
+
+  const rows = [
+    { label: 'Income', prev: toNum(previous.moneyIn), cur: m.totalIncome, invert: false },
+    { label: 'Money Out', prev: toNum(previous.moneyOut), cur: m.moneyOut, invert: true },
+    { label: 'Savings', prev: toNum(previous.savings), cur: m.savings, invert: false },
+    { label: 'Total Debt', prev: toNum(previous.totalDebt), cur: m.totalDebt, invert: true },
+    { label: 'Utilization', prev: toNum(previous.utilization), cur: m.utilization, invert: true, suffix: '%' }
+  ];
+
+  container.innerHTML = rows.map(r => {
+    const delta = r.cur - r.prev;
+    const pct = r.prev !== 0 ? (delta / Math.abs(r.prev)) * 100 : 0;
+    const improved = r.invert ? delta < 0 : delta > 0;
+    const color = Math.abs(delta) < 0.01 ? '#64748b' : (improved ? '#10b981' : '#ef4444');
+    const arrow = Math.abs(delta) < 0.01 ? 'fa-minus' : (delta > 0 ? 'fa-arrow-up' : 'fa-arrow-down');
+    const suffix = r.suffix || '';
+
+    return `
+      <div class="flex items-center justify-between py-1.5" style="border-bottom:1px solid var(--border)">
+        <span class="text-[11px] font-semibold">${r.label}</span>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] txt-muted">${r.suffix ? r.prev.toFixed(1) : formatCompact(r.prev)}${suffix}</span>
+          <span class="text-[11px] font-bold">${r.suffix ? r.cur.toFixed(1) : formatCompact(r.cur)}${suffix}</span>
+          <span class="text-[10px] font-bold flex items-center gap-0.5" style="color:${color}; min-width:60px; justify-content:flex-end">
+            <i class="fas ${arrow} text-[8px]"></i>${Math.abs(pct).toFixed(0)}%
+          </span>
+        </div>
+      </div>`;
+  }).join('') + `
+    <div class="flex items-center justify-between pt-2 mt-1 text-[10px] txt-muted">
+      <span><i class="fas fa-circle text-[6px] mr-1" style="color:#94a3b8"></i>${formatMonth(previous.month)}</span>
+      <span><i class="fas fa-circle text-[6px] mr-1" style="color:#10b981"></i>Current</span>
+    </div>`;
+}
+
+/* ---------- AI Insights ---------- */
+function buildInsights() {
+  const m = metrics;
+  const out = [];
+
+  /* 1. Credit utilization */
+  if (m.totalLimit > 0) {
+    if (m.utilization > 70) {
+      out.push({
+        sev: 'danger', icon: 'fa-triangle-exclamation',
+        title: 'Critical credit utilization',
+        body: `You're using ${m.utilization.toFixed(0)}% of your ${formatCompact(m.totalLimit)} credit limit. This is well above the 30% healthy threshold and hurts your credit score. Paying ${formatCompact(m.ccDebt * 0.5)} would bring you under 50%.`
+      });
+    } else if (m.utilization > 30) {
+      out.push({
+        sev: 'warn', icon: 'fa-circle-exclamation',
+        title: 'Credit utilization is elevated',
+        body: `You're at ${m.utilization.toFixed(0)}%. Aim for under 30% (${formatCompact(m.totalLimit * 0.3)}). Reducing by ${formatCompact(m.ccDebt - m.totalLimit * 0.3)} gets you there.`
+      });
+    } else {
+      out.push({
+        sev: 'good', icon: 'fa-circle-check',
+        title: 'Healthy credit utilization',
+        body: `You're using only ${m.utilization.toFixed(0)}% of your limit. Keep it below 30% to maintain a strong credit score.`
+      });
+    }
+  }
+
+  /* 2. Debt-to-income */
+  if (m.totalIncome > 0) {
+    if (m.dti > 50) {
+      out.push({
+        sev: 'danger', icon: 'fa-scale-unbalanced',
+        title: 'Debt payments are overwhelming income',
+        body: `Your monthly debt payments (${formatCompact(m.totalInstallments)}) are ${m.dti.toFixed(0)}% of your income. Lenders typically prefer under 40%. Consider refinancing or consolidating.`
+      });
+    } else if (m.dti > 35) {
+      out.push({
+        sev: 'warn', icon: 'fa-scale-balanced',
+        title: 'Debt-to-income is above ideal',
+        body: `Debt payments are ${m.dti.toFixed(0)}% of income. Aim for under 35% — an extra ${formatCompact(m.totalInstallments - m.totalIncome * 0.35)}/mo freed up would hit the target.`
+      });
+    } else {
+      out.push({
+        sev: 'good', icon: 'fa-circle-check',
+        title: 'Debt-to-income is healthy',
+        body: `Debt payments are only ${m.dti.toFixed(0)}% of income. This keeps you in a strong borrowing position.`
+      });
+    }
+  }
+
+  /* 3. Savings rate */
+  if (m.totalIncome > 0) {
+    if (m.savingsRate < 0) {
+      out.push({
+        sev: 'danger', icon: 'fa-arrow-trend-down',
+        title: 'You are spending more than you earn',
+        body: `Monthly outflow exceeds income by ${formatCompact(Math.abs(m.savings))}. Review the Bills tab — cutting ${formatCompact(Math.abs(m.savings) + m.totalIncome * 0.1)} would put you back in the black.`
+      });
+    } else if (m.savingsRate < 10) {
+      out.push({
+        sev: 'warn', icon: 'fa-piggy-bank',
+        title: 'Savings rate is low',
+        body: `You save ${m.savingsRate.toFixed(0)}% of income. A 20% target is recommended — that's ${formatCompact(m.totalIncome * 0.2 - m.savings)} more per month.`
+      });
+    } else if (m.savingsRate >= 20) {
+      out.push({
+        sev: 'good', icon: 'fa-piggy-bank',
+        title: 'Strong savings rate',
+        body: `You save ${m.savingsRate.toFixed(0)}% of income (${formatCompact(m.savings)}/mo). You're ahead of the 20% benchmark.`
+      });
+    } else {
+      out.push({
+        sev: 'good', icon: 'fa-piggy-bank',
+        title: 'Decent savings rate',
+        body: `You save ${m.savingsRate.toFixed(0)}% of income. Nudging it to 20% would add ${formatCompact(m.totalIncome * 0.2 - m.savings)}/mo to your buffer.`
+      });
+    }
+  }
+
+  /* 4. Buffer */
+  if (m.moneyOut > 0) {
+    if (m.bufferMonths < 1) {
+      out.push({
+        sev: 'warn', icon: 'fa-shield-halved',
+        title: 'Thin cash buffer',
+        body: `Your monthly savings cover less than one month of obligations. Aim to build ${formatCompact(m.moneyOut * 3)} for a 3-month emergency buffer.`
+      });
+    } else if (m.bufferMonths >= 3) {
+      out.push({
+        sev: 'good', icon: 'fa-shield-halved',
+        title: 'Solid emergency buffer',
+        body: `Your savings cover ${m.bufferMonths.toFixed(1)} months of obligations. That's a healthy safety net.`
+      });
+    }
+  }
+
+  /* 5. Highest APR */
+  const aprAccounts = m.accounts.filter(a => toNum(a.apr) > 0 && toNum(a.outstanding) > 0)
+    .sort((a, b) => toNum(b.apr) - toNum(a.apr));
+  if (aprAccounts.length) {
+    const worst = aprAccounts[0];
+    const yearly = toNum(worst.outstanding) * (toNum(worst.apr) / 100);
+    out.push({
+      sev: 'warn', icon: 'fa-fire',
+      title: `Attack ${worst.bank} first`,
+      body: `At ${worst.apr}% APR on ${formatCompact(worst.outstanding)}, this account costs about ${formatCompact(yearly)}/year in interest. Clearing it first saves the most money.`
+    });
+  }
+
+  /* 6. Extra payment scenario */
+  const surplus = m.totalIncome - m.moneyOut;
+  if (surplus > 0 && m.totalDebt > 0 && m.totalInstallments > 0) {
+    const extra = Math.round(surplus * 0.5);
+    const baseMonths = Math.ceil(m.totalDebt / m.totalInstallments);
+    const newMonths = Math.ceil(m.totalDebt / (m.totalInstallments + extra));
+    const saved = baseMonths - newMonths;
+    if (saved > 0) {
+      out.push({
+        sev: 'info', icon: 'fa-rocket',
+        title: 'Accelerate your payoff',
+        body: `You have ${formatCompact(surplus)} of monthly surplus. Adding just ${formatCompact(extra)}/mo to debt payments would make you debt-free ${saved} month${saved === 1 ? '' : 's'} earlier.`
+      });
+    }
+  }
+
+  /* 7. Spending concentration */
+  if (m.topCategoryAmount > 0 && m.totalExpenses > 0) {
+    const share = (m.topCategoryAmount / m.totalExpenses) * 100;
+    if (share > 40) {
+      out.push({
+        sev: 'warn', icon: 'fa-chart-pie',
+        title: `Spending concentrated in ${m.topCategory}`,
+        body: `${m.topCategory} makes up ${share.toFixed(0)}% of your expenses (${formatCompact(m.topCategoryAmount)}). A 10% trim here saves ${formatCompact(m.topCategoryAmount * 0.1)}/mo.`
+      });
+    }
+  }
+
+  /* 8. Upcoming dues */
+  if (m.upcoming.length) {
+    const total = m.upcoming.reduce((s, u) => s + u.amount, 0);
+    const names = m.upcoming.map(u => `${u.bank} (${u.days === 0 ? 'today' : u.days + 'd'})`).join(', ');
+    out.push({
+      sev: 'info', icon: 'fa-calendar-day',
+      title: 'Upcoming payments this week',
+      body: `${formatCompact(total)} due soon: ${names}. Make sure your account is funded.`
+    });
+  }
+
+  /* 9. Debt-free projection */
+  if (m.totalDebt > 0 && m.totalInstallments > 0) {
+    const target = new Date();
+    target.setMonth(target.getMonth() + m.projectedDebtFree);
+    out.push({
+      sev: 'info', icon: 'fa-flag-checkered',
+      title: 'Debt-free projection',
+      body: `At your current ${formatCompact(m.totalInstallments)}/mo payments, you'll clear all ${formatCompact(m.totalDebt)} of debt in about ${m.projectedDebtFree} months (around ${target.toLocaleString('en-US', { month: 'long', year: 'numeric' })}).`
+    });
+  }
+
+  return out;
+}
+
+function renderInsights() {
+  const insights = buildInsights();
+
+  const sevStyle = {
+    danger: { bg: 'rgba(239,68,68,.08)', color: '#ef4444' },
+    warn:   { bg: 'rgba(245,158,11,.08)', color: '#f59e0b' },
+    good:   { bg: 'rgba(16,185,129,.08)', color: '#10b981' },
+    info:   { bg: 'rgba(59,130,246,.08)', color: '#3b82f6' }
+  };
+
+  const renderCard = (i) => {
+    const s = sevStyle[i.sev] || sevStyle.info;
+    return `
+      <div class="p-3 rounded-xl" style="background:${s.bg}">
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background:${s.color}20; color:${s.color}">
+            <i class="fas ${i.icon} text-[11px]"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[12px] font-bold" style="color:${s.color}">${escapeHtml(i.title)}</div>
+            <div class="text-[11px] txt-muted mt-0.5 leading-relaxed">${escapeHtml(i.body)}</div>
+          </div>
+        </div>
+      </div>`;
+  };
+
+  const previewEl = document.getElementById('aiInsightsPreview');
+  const fullEl = document.getElementById('aiInsightsFull');
+
+  if (!insights.length) {
+    previewEl.innerHTML = '<p class="text-[12px] txt-muted text-center py-3">Add some data to unlock personalised insights.</p>';
+    fullEl.innerHTML = '<p class="text-[12px] txt-muted text-center py-3">Add some data to unlock personalised insights.</p>';
+    return;
+  }
+
+  previewEl.innerHTML = insights.slice(0, 3).map(renderCard).join('');
+  fullEl.innerHTML = insights.map(renderCard).join('');
+}
+
+/* ---------- Empty state helper ---------- */
+function emptyState(icon, title, sub) {
+  return `
+    <div class="surface p-8 text-center">
+      <i class="fas ${icon} text-3xl txt-muted mb-3"></i>
+      <p class="text-[13px] font-bold">${escapeHtml(title)}</p>
+      <p class="text-[11px] txt-muted mt-1">${escapeHtml(sub)}</p>
+    </div>`;
+}
+
+/* =====================================================================
+   CHARTS
+   ===================================================================== */
+function refreshCharts() {
+  try {
+    renderUtilizationChart();
+    renderCashFlowTrendChart();
+    renderPaymentForecastChart();
+    renderHistoryChart();
+  } catch (err) {
+    console.warn('Chart error', err);
+  }
+}
+
+function renderUtilizationChart() {
+  const el = document.getElementById('utilizationChart');
+  if (!el) return;
+
+  const cards = financeData.creditCards.filter(a => !isLoan(a) && toNum(a.limit) > 0);
+  const labels = cards.map(c => c.bank);
+  const data = cards.map(c => Math.round((toNum(c.outstanding) / toNum(c.limit)) * 100));
+  const colors = cards.map(c => accountColor(c));
+
+  if (charts.utilization) charts.utilization.destroy();
+
+  charts.utilization = new Chart(el, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Utilization %',
+        data: data,
+        backgroundColor: colors,
+        borderRadius: 6,
+        borderWidth: 0,
+        barThickness: 16
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { beginAtZero: true, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ' ' + ctx.parsed.x + '% utilized'
+          }
         }
-        
-        function calculateOutstanding() {
-            const limit = parseFloat(document.getElementById('limit').value) || 0;
-            const available = parseFloat(document.getElementById('available').value) || 0;
-            // Outstanding = Limit - Available
-            const outstanding = limit - available;
-            console.log('Calculated Outstanding:', outstanding);
+      }
+    }
+  });
+}
+
+function renderCashFlowTrendChart() {
+  const el = document.getElementById('cashFlowTrendChart');
+  if (!el) return;
+
+  const m = metrics;
+  const labels = ['Now', '+1m', '+2m', '+3m', '+4m', '+5m'];
+
+  // Simple projection: savings grows as debt shrinks (installments remain, but interest drops)
+  const values = [];
+  let debt = m.totalDebt;
+  for (let i = 0; i < 6; i++) {
+    values.push(Math.round(m.savings));
+    debt = Math.max(0, debt - m.totalInstallments);
+  }
+
+  if (charts.cashFlow) charts.cashFlow.destroy();
+
+  charts.cashFlow = new Chart(el, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Monthly Savings',
+        data: values,
+        borderColor: '#1A4876',
+        backgroundColor: 'rgba(26,72,118,.12)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3,
+        pointBackgroundColor: '#1A4876'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => formatCompact(ctx.parsed.y) } }
+      }
+    }
+  });
+}
+
+function renderPaymentForecastChart() {
+  const el = document.getElementById('paymentForecastChart');
+  if (!el) return;
+
+  const accounts = financeData.creditCards.filter(a => toNum(a.outstanding) > 0 && toNum(a.installment) > 0);
+  const labels = accounts.map(a => a.bank);
+  const data = accounts.map(a => Math.ceil(toNum(a.outstanding) / toNum(a.installment)));
+  const colors = accounts.map(a => accountColor(a));
+
+  if (charts.forecast) charts.forecast.destroy();
+
+  charts.forecast = new Chart(el, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Months to payoff',
+        data: data,
+        backgroundColor: colors,
+        borderRadius: 6,
+        borderWidth: 0,
+        barThickness: 16
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { beginAtZero: true, grid: { display: false } },
+        y: { grid: { display: false } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.x + ' months left' } }
+      }
+    }
+  });
+}
+
+function renderHistoryChart() {
+  const el = document.getElementById('historyChart');
+  if (!el) return;
+
+  const history = (financeData.history || []).slice()
+    .sort((a, b) => String(a.month).localeCompare(String(b.month)));
+
+  const labels = history.map(h => formatMonth(h.month));
+  const moneyIn = history.map(h => toNum(h.moneyIn));
+  const moneyOut = history.map(h => toNum(h.moneyOut));
+  const savings = history.map(h => toNum(h.savings));
+
+  if (charts.history) charts.history.destroy();
+
+  charts.history = new Chart(el, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Money In',
+          data: moneyIn,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16,185,129,.10)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3
+        },
+        {
+          label: 'Money Out',
+          data: moneyOut,
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239,68,68,.10)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3
+        },
+        {
+          label: 'Savings',
+          data: savings,
+          borderColor: '#2A293E',
+          backgroundColor: 'rgba(42,41,62,.10)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3
         }
-        
-        // Load finance data from Google Sheets
-        async function loadFinanceData() {
-            try {
-                showLoading(true);
-                const response = await fetch(`${API_URL}?action=getFinanceData`);
-                const result = await response.json();
-                
-                if (result.success) {
-                    financeData = result.data;
-                    renderAllData();
-                    updateFinancialSummary();
-                    initializeCharts();
-                    updateAdvancedMetrics();
-                } else {
-                    showToast('Error loading data: ' + result.error, 'error');
-                }
-            } catch (error) {
-                console.error('Error loading finance data:', error);
-                showToast('Error loading data', 'error');
-            } finally {
-                showLoading(false);
-            }
-        }
-        
-        // Render all data
-        function renderAllData() {
-            renderQuickAdd();
-            renderCreditCards();
-            renderExpenses();
-            renderIncome();
-        }
-        
-        // Render quick add section with inline textboxes
-        function renderQuickAdd() {
-            const container = document.getElementById('quickAddContainer');
-            container.innerHTML = '';
-            
-            // Only show credit cards (exclude auto loans)
-            const creditCards = financeData.creditCards.filter(card => card.rowIndex <= 5);
-            
-            creditCards.forEach((card, index) => {
-                const bankClass = `bank-${card.bank.toLowerCase()}`;
-                const quickAddDiv = document.createElement('div');
-                quickAddDiv.className = `bank-btn ${bankClass}`;
-                
-                quickAddDiv.innerHTML = `
-                    <div class="text-center mb-2">${card.bank}</div>
-                    <div class="flex gap-1 justify-center">
-                        <input type="number" 
-                               class="quick-input" 
-                               placeholder="${card.available || 0}" 
-                               id="quickAvailable${index}"
-                               onchange="updateQuickField(${index}, 'available', this.value)"
-                               onfocus="clearPlaceholder(this)"
-                               onblur="restorePlaceholder(this, ${card.available || 0})">
-                        <input type="number" 
-                               class="quick-input" 
-                               placeholder="${card.paid || 0}" 
-                               id="quickPaid${index}"
-                               onchange="updateQuickField(${index}, 'paid', this.value)"
-                               onfocus="clearPlaceholder(this)"
-                               onblur="restorePlaceholder(this, ${card.paid || 0})">
-                    </div>
-                    <div class="text-xs mt-1">
-                        <div>Available | Paid</div>
-                    </div>
-                `;
-                
-                container.appendChild(quickAddDiv);
-            });
-        }
-        
-        function clearPlaceholder(input) {
-            input.dataset.originalPlaceholder = input.placeholder;
-            input.placeholder = '';
-        }
-        
-        function restorePlaceholder(input, originalValue) {
-            if (input.value === '') {
-                input.placeholder = originalValue;
-            }
-        }
-        
-        async function updateQuickField(index, field, value) {
-            if (!value || value === '') return;
-            
-            try {
-                const rowIndex = index + 2;
-                const column = field === 'available' ? 'D' : 'H';
-                
-                // Update the field in Google Sheets
-                await updateFinanceCell(rowIndex, column, value);
-                
-                // Update local data
-                financeData.creditCards[index][field] = parseFloat(value) || 0;
-                
-                // If updating paid amount, subtract from outstanding
-                if (field === 'paid') {
-                    const currentOutstanding = financeData.creditCards[index].outstanding || 0;
-                    const paidAmount = parseFloat(value) || 0;
-                    const newOutstanding = Math.max(0, currentOutstanding - paidAmount);
-                    
-                    // Update outstanding in local data and Google Sheets
-                    financeData.creditCards[index].outstanding = newOutstanding;
-                    await updateFinanceCell(rowIndex, 'C', newOutstanding);
-                }
-                
-                // Recalculate outstanding: Limit - Available
-                if (field === 'available') {
-                    const limit = financeData.creditCards[index].limit;
-                    const available = parseFloat(value) || 0;
-                    const outstanding = limit - available;
-                    financeData.creditCards[index].outstanding = outstanding;
-                    await updateFinanceCell(rowIndex, 'C', outstanding);
-                }
-                
-                updateFinancialSummary();
-                updateCharts();
-                updateAdvancedMetrics();
-                renderCreditCards();
-                
-                showToast('Quick update successful!');
-            } catch (error) {
-                console.error('Error in quick update:', error);
-                showToast('Error updating data', 'error');
-            }
-        }
-        
-        async function updateFinanceCell(row, column, value) {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: new URLSearchParams({
-                    action: 'updateFinanceCell',
-                    row: row,
-                    column: column,
-                    value: value
-                })
-            });
-            
-            const result = await response.json();
-            if (!result.success) {
-                throw new Error(result.error);
-            }
-        }
-        
-        // Render credit cards table
-        function renderCreditCards() {
-            const tbody = document.getElementById('creditCardsTableBody');
-            tbody.innerHTML = '';
-            
-            financeData.creditCards.forEach((card, index) => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td><span class="bank-btn ${card.bank.toLowerCase()}" style="padding: 2px 6px; font-size: 12px;">${card.bank}</span></td>
-                    <td>${formatCurrency(card.limit)}</td>
-                    <td>${formatCurrency(card.outstanding)}</td>
-                    <td>${formatCurrency(card.available)}</td>
-                    <td>${formatCurrency(card.dueAmount)}</td>
-                    <td>${card.dueDate}</td>
-                    <td>${formatCurrency(card.installment)}</td>
-                    <td>
-                        <button class="text-blue-500 hover:text-blue-700 p-1" onclick="editAccount(${index})">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-            
-            updateCreditCardTotals();
-        }
-        
-        // Update credit card totals
-        function updateCreditCardTotals() {
-            const totals = financeData.creditCards.reduce((acc, card) => {
-                acc.limit += card.limit || 0;
-                acc.outstanding += card.outstanding || 0;
-                acc.available += card.available || 0;
-                acc.dueAmount += card.dueAmount || 0;
-                acc.installments += card.installment || 0;
-                return acc;
-            }, { limit: 0, outstanding: 0, available: 0, dueAmount: 0, installments: 0 });
-            
-            document.getElementById('totalLimit').innerHTML = formatCurrency(totals.limit);
-            document.getElementById('totalOutstanding').innerHTML = formatCurrency(totals.outstanding);
-            document.getElementById('totalAvailable').innerHTML = formatCurrency(totals.available);
-            document.getElementById('totalDueAmount').innerHTML = formatCurrency(totals.dueAmount);
-            document.getElementById('totalInstallments').innerHTML = formatCurrency(totals.installments);
-        }
-        
-        // Render expenses table
-        function renderExpenses() {
-            const tbody = document.getElementById('expensesTableBody');
-            tbody.innerHTML = '';
-            
-            financeData.expenses.forEach((expense, index) => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td><i class="fas fa-tag mr-1"></i>${expense.category}</td>
-                    <td>${formatCurrency(expense.amount)}</td>
-                    <td>${expense.dueDate}</td>
-                    <td>
-                        <button class="text-blue-500 hover:text-blue-700 p-1" onclick="editExpense(${index})">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-            
-            const totalExpenses = financeData.expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
-            document.getElementById('totalExpenseAmount').innerHTML = formatCurrency(totalExpenses);
-        }
-        
-        // Render income table
-        function renderIncome() {
-            const tbody = document.getElementById('incomeTableBody');
-            tbody.innerHTML = '';
-            
-            financeData.income.forEach((item, index) => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td><i class="fas fa-briefcase mr-1"></i>${item.source}</td>
-                    <td>${formatCurrency(item.amount)}</td>
-                    <td>${item.date}</td>
-                    <td>
-                        <button class="text-blue-500 hover:text-blue-700 p-1" onclick="editIncome(${index})">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-            
-            const totalIncome = financeData.income.reduce((sum, item) => sum + (item.amount || 0), 0);
-            document.getElementById('totalIncomeAmount').innerHTML = formatCurrency(totalIncome);
-        }
-        
-        // Update financial summary
-        function updateFinancialSummary() {
-            const creditCardDebt = financeData.creditCards
-                .filter(card => card.rowIndex <= 5)
-                .reduce((sum, card) => sum + (card.outstanding || 0), 0);
-            
-            const autoLoan = financeData.creditCards
-                .filter(card => card.rowIndex === 6)
-                .reduce((sum, card) => sum + (card.outstanding || 0), 0);
-            
-            const totalExpenses = financeData.expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
-            const totalIncome = financeData.income.reduce((sum, item) => sum + (item.amount || 0), 0);
-            
-            const totalLimit = financeData.creditCards
-                .filter(card => card.rowIndex <= 5)
-                .reduce((sum, card) => sum + (card.limit || 0), 0);
-            
-            const utilizationPercent = totalLimit > 0 ? Math.round((creditCardDebt / totalLimit) * 100) : 0;
-            
-            const totalInstallments = financeData.creditCards.reduce((sum, card) => sum + (card.installment || 0), 0);
-            const savings = totalIncome - totalExpenses - totalInstallments;
-            const cashFlow = savings;
-            
-            document.getElementById('totalCreditCardDebt').innerHTML = formatCurrency(creditCardDebt);
-            document.getElementById('creditUtilizationPercent').textContent = `${utilizationPercent}%`;
-            document.getElementById('totalAutoLoan').innerHTML = formatCurrency(autoLoan);
-            document.getElementById('totalMonthlyExpenses').innerHTML = formatCurrency(totalExpenses);
-            document.getElementById('totalMonthlyIncome').innerHTML = formatCurrency(totalIncome);
-            document.getElementById('monthlySavings').innerHTML = formatCurrency(savings);
-            document.getElementById('cashFlow').innerHTML = formatCurrency(cashFlow);
-        }
-        
-        // Update advanced metrics
-        function updateAdvancedMetrics() {
-            const totalIncome = financeData.income.reduce((sum, item) => sum + (item.amount || 0), 0);
-            const totalDebt = financeData.creditCards.reduce((sum, card) => sum + (card.outstanding || 0), 0);
-            const totalInstallments = financeData.creditCards.reduce((sum, card) => sum + (card.installment || 0), 0);
-            const totalExpenses = financeData.expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
-            const savings = totalIncome - totalExpenses - totalInstallments;
-            
-            // Debt to Income Ratio
-            const debtToIncomeRatio = totalIncome > 0 ? Math.round((totalInstallments / totalIncome) * 100) : 0;
-            document.getElementById('debtToIncomeRatio').textContent = `${debtToIncomeRatio}%`;
-            
-            // Savings Rate
-            const savingsRate = totalIncome > 0 ? Math.round((savings / totalIncome) * 100) : 0;
-            document.getElementById('savingsRate').textContent = `${savingsRate}%`;
-            
-            // Emergency Fund (months of expenses)
-            const monthlyExpenses = totalExpenses + totalInstallments;
-            const emergencyFund = monthlyExpenses > 0 ? Math.round(savings / monthlyExpenses) : 0;
-            document.getElementById('emergencyFund').textContent = emergencyFund;
-            
-            // Average Credit Utilization
-            const creditCards = financeData.creditCards.filter(card => card.rowIndex <= 5);
-            const avgUtil = creditCards.length > 0 ? 
-                Math.round(creditCards.reduce((sum, card) => {
-                    const util = card.limit > 0 ? (card.outstanding / card.limit) * 100 : 0;
-                    return sum + util;
-                }, 0) / creditCards.length) : 0;
-            document.getElementById('avgCreditUtil').textContent = `${avgUtil}%`;
-            
-            // Monthly Debt Payment
-            document.getElementById('debtPaymentAmount').textContent = totalInstallments.toLocaleString();
-            
-            // Projected Debt Free (months)
-            const projectedDebtFree = totalInstallments > 0 ? Math.ceil(totalDebt / totalInstallments) : 0;
-            document.getElementById('projectedDebtFree').textContent = projectedDebtFree;
-            
-            // Update debt payoff plan
-            updateDebtPayoffPlan();
-        }
-        
-        function updateDebtPayoffPlan() {
-            const container = document.getElementById('debtPayoffPlan');
-            container.innerHTML = '';
-            
-            const creditCards = financeData.creditCards.filter(card => card.rowIndex <= 5 && card.outstanding > 0);
-            
-            // Sort by highest interest rate first (debt avalanche) - assuming higher utilization = higher priority
-            creditCards.sort((a, b) => {
-                const utilA = a.limit > 0 ? (a.outstanding / a.limit) : 0;
-                const utilB = b.limit > 0 ? (b.outstanding / b.limit) : 0;
-                return utilB - utilA;
-            });
-            
-            creditCards.forEach((card, index) => {
-                const monthsToPayoff = card.installment > 0 ? Math.ceil(card.outstanding / card.installment) : 0;
-                const priority = index + 1;
-                
-                const planItem = document.createElement('div');
-                planItem.className = 'flex justify-between items-center p-2 bg-gray-50 rounded text-sm';
-                planItem.innerHTML = `
-                    <div>
-                        <span class="font-semibold">${priority}. ${card.bank}</span>
-                        <br>
-                        <span class="text-gray-600">${formatCurrency(card.outstanding)}</span>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-semibold">${monthsToPayoff} months</div>
-                        <div class="text-gray-600">${formatCurrency(card.installment)}/mo</div>
-                    </div>
-                `;
-                container.appendChild(planItem);
-            });
-        }
-        
-        // Initialize charts
-        function initializeCharts() {
-            initializeCreditUtilizationChart();
-            initializePaymentForecastChart();
-            initializeCashFlowTrendChart();
-            initializeHistoryChart();
-        }
-        
-        // Initialize credit utilization chart
-        function initializeCreditUtilizationChart() {
-            const ctx = document.getElementById('utilizationChart').getContext('2d');
-            
-            const creditCards = financeData.creditCards.filter(card => card.rowIndex <= 5);
-            const labels = creditCards.map(card => card.bank);
-            const utilization = creditCards.map(card => {
-                return card.limit > 0 ? Math.round((card.outstanding / card.limit) * 100) : 0;
-            });
-            const colors = creditCards.map(card => bankColors[card.bank.toUpperCase()] || '#6B7280');
-            
-            if (charts.utilization) {
-                charts.utilization.destroy();
-            }
-            
-            charts.utilization = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Utilization %',
-                        data: utilization,
-                        backgroundColor: colors,
-                        borderWidth: 0,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: {
-                                callback: function(value) {
-                                    return value + '%';
-                                }
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Initialize payment forecast chart
-        function initializePaymentForecastChart() {
-            const ctx = document.getElementById('paymentForecastChart').getContext('2d');
-            
-            const forecastData = financeData.creditCards.map(card => {
-                const monthsToComplete = card.outstanding > 0 && card.installment > 0 ? 
-                    Math.ceil(card.outstanding / card.installment) : 0;
-                return {
-                    bank: card.bank,
-                    months: monthsToComplete
-                };
-            }).filter(item => item.months > 0);
-            
-            if (charts.forecast) {
-                charts.forecast.destroy();
-            }
-            
-            charts.forecast = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: forecastData.map(item => item.bank),
-                    datasets: [{
-                        label: 'Months to Complete',
-                        data: forecastData.map(item => item.months),
-                        backgroundColor: '#1A4876',
-                        borderWidth: 0,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Initialize cash flow trend chart
-        function initializeCashFlowTrendChart() {
-            const ctx = document.getElementById('cashFlowTrendChart').getContext('2d');
-            
-            // Generate 6 months of projected cash flow
-            const months = ['Current', '+1mo', '+2mo', '+3mo', '+4mo', '+5mo'];
-            const totalIncome = financeData.income.reduce((sum, item) => sum + (item.amount || 0), 0);
-            const totalExpenses = financeData.expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
-            const totalInstallments = financeData.creditCards.reduce((sum, card) => sum + (card.installment || 0), 0);
-            const currentCashFlow = totalIncome - totalExpenses - totalInstallments;
-            
-            const cashFlowData = months.map(() => currentCashFlow);
-            
-            if (charts.cashFlowTrend) {
-                charts.cashFlowTrend.destroy();
-            }
-            
-            charts.cashFlowTrend = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: months,
-                    datasets: [{
-                        label: 'Cash Flow',
-                        data: cashFlowData,
-                        borderColor: '#2A293E',
-                        backgroundColor: 'rgba(42, 41, 62, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Initialize history chart
-        function initializeHistoryChart() {
-            const ctx = document.getElementById('historyChart').getContext('2d');
-            
-            if (charts.history) {
-                charts.history.destroy();
-            }
-            
-            charts.history = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: financeData.history.map(item => item.month),
-                    datasets: [
-                        {
-                            label: 'Money In',
-                            data: financeData.history.map(item => item.moneyIn),
-                            borderColor: '#10B981',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            fill: true
-                        },
-                        {
-                            label: 'Money Out',
-                            data: financeData.history.map(item => item.moneyOut),
-                            borderColor: '#EF4444',
-                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                            fill: true
-                        },
-                        {
-                            label: 'Savings',
-                            data: financeData.history.map(item => item.savings),
-                            borderColor: '#2A293E',
-                            backgroundColor: 'rgba(42, 41, 62, 0.1)',
-                            fill: true
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top'
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Update charts
-        function updateCharts() {
-            if (charts.utilization) {
-                initializeCreditUtilizationChart();
-            }
-            if (charts.forecast) {
-                initializePaymentForecastChart();
-            }
-            if (charts.cashFlowTrend) {
-                initializeCashFlowTrendChart();
-            }
-        }
-        
-        // Save current month history
-        async function saveCurrentMonthHistory() {
-            try {
-                const currentMonth = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
-                const totalIncome = financeData.income.reduce((sum, item) => sum + (item.amount || 0), 0);
-                const totalExpenses = financeData.expenses.reduce((sum, exp) => sum + (exp.amount || 0), 0);
-                const totalInstallments = financeData.creditCards.reduce((sum, card) => sum + (card.installment || 0), 0);
-                const moneyOut = totalExpenses + totalInstallments;
-                const savings = totalIncome - moneyOut;
-                
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: new URLSearchParams({
-                        action: 'saveFinanceHistory',
-                        month: currentMonth,
-                        moneyIn: totalIncome,
-                        moneyOut: moneyOut,
-                        savings: savings
-                    })
-                });
-                
-                const result = await response.json();
-                if (result.success) {
-                    showToast('History saved successfully!');
-                    loadFinanceData();
-                } else {
-                    showToast('Error saving history: ' + result.error, 'error');
-                }
-            } catch (error) {
-                console.error('Error saving history:', error);
-                showToast('Error saving history', 'error');
-            }
-        }
-        
-        // Modal functions
-        function showModal(modalId) {
-            document.getElementById(modalId).classList.remove('hidden');
-        }
-        
-        function hideModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-        }
-        
-        function showAccountModal(index = null) {
-            if (index !== null) {
-                const account = financeData.creditCards[index];
-                document.getElementById('accountRowIndex').value = index;
-                document.getElementById('bank').value = account.bank;
-                document.getElementById('limit').value = account.limit;
-                document.getElementById('available').value = account.available;
-                document.getElementById('dueAmount').value = account.dueAmount;
-                document.getElementById('dueDate').value = account.dueDate;
-                document.getElementById('installment').value = account.installment;
-                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>Edit Account';
-            } else {
-                document.getElementById('accountForm').reset();
-                document.getElementById('accountRowIndex').value = '';
-                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus mr-2"></i>Add Account';
-            }
-            showModal('accountModal');
-        }
-        
-        function showExpenseModal(index = null) {
-            if (index !== null) {
-                const expense = financeData.expenses[index];
-                document.getElementById('expenseRowIndex').value = index;
-                document.getElementById('expenseCategory').value = expense.category;
-                document.getElementById('expenseAmount').value = expense.amount;
-                document.getElementById('expenseDueDate').value = expense.dueDate;
-                document.getElementById('expenseModalTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>Edit Expense';
-            } else {
-                document.getElementById('expenseForm').reset();
-                document.getElementById('expenseRowIndex').value = '';
-                document.getElementById('expenseModalTitle').innerHTML = '<i class="fas fa-plus mr-2"></i>Add Expense';
-            }
-            showModal('expenseModal');
-        }
-        
-        function showIncomeModal(index = null) {
-            if (index !== null) {
-                const incomeItem = financeData.income[index];
-                document.getElementById('incomeRowIndex').value = index;
-                document.getElementById('incomeSource').value = incomeItem.source;
-                document.getElementById('incomeAmount').value = incomeItem.amount;
-                document.getElementById('incomeDate').value = incomeItem.date;
-                document.getElementById('incomeModalTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>Edit Income';
-            } else {
-                document.getElementById('incomeForm').reset();
-                document.getElementById('incomeRowIndex').value = '';
-                document.getElementById('incomeModalTitle').innerHTML = '<i class="fas fa-plus mr-2"></i>Add Income';
-            }
-            showModal('incomeModal');
-        }
-        
-        // Form handlers
-        async function handleAccountSubmit(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData);
-            const index = data.accountRowIndex;
-            
-            // Calculate outstanding: Limit - Available
-            const limit = parseFloat(data.limit) || 0;
-            const available = parseFloat(data.available) || 0;
-            data.outstanding = limit - available;
-            
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: new URLSearchParams({
-                        action: index ? 'updateFinanceAccount' : 'addFinanceAccount',
-                        ...data
-                    })
-                });
-                
-                const result = await response.json();
-                if (result.success) {
-                    showToast(index ? 'Account updated successfully!' : 'Account added successfully!');
-                    hideModal('accountModal');
-                    loadFinanceData();
-                } else {
-                    showToast('Error: ' + result.error, 'error');
-                }
-            } catch (error) {
-                console.error('Error submitting account:', error);
-                showToast('Error submitting account', 'error');
-            }
-        }
-        
-        async function handleExpenseSubmit(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData);
-            const index = data.expenseRowIndex;
-            
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: new URLSearchParams({
-                        action: index !== '' ? 'updateFinanceExpense' : 'addFinanceExpense',
-                        ...data
-                    })
-                });
-                
-                const result = await response.json();
-                if (result.success) {
-                    showToast(index !== '' ? 'Expense updated successfully!' : 'Expense added successfully!');
-                    hideModal('expenseModal');
-                    loadFinanceData();
-                } else {
-                    showToast('Error: ' + result.error, 'error');
-                }
-            } catch (error) {
-                console.error('Error submitting expense:', error);
-                showToast('Error submitting expense', 'error');
-            }
-        }
-        
-        async function handleIncomeSubmit(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData);
-            const index = data.incomeRowIndex;
-            
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: new URLSearchParams({
-                        action: index !== '' ? 'updateFinanceIncome' : 'addFinanceIncome',
-                        ...data
-                    })
-                });
-                
-                const result = await response.json();
-                if (result.success) {
-                    showToast(index !== '' ? 'Income updated successfully!' : 'Income added successfully!');
-                    hideModal('incomeModal');
-                    loadFinanceData();
-                } else {
-                    showToast('Error: ' + result.error, 'error');
-                }
-            } catch (error) {
-                console.error('Error submitting income:', error);
-                showToast('Error submitting income', 'error');
-            }
-        }
-        
-        // Edit/Delete functions
-        function editAccount(index) {
-            showAccountModal(index);
-        }
-        
-        function editExpense(index) {
-            showExpenseModal(index);
-        }
-        
-        function editIncome(index) {
-            showIncomeModal(index);
-        }
-        
-        // Utility functions
-        function formatCurrency(amount) {
-            return 'د.إ' + parseFloat(amount || 0).toLocaleString('en-IN', {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 2
-            });
-        }
-        
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            
-            toastMessage.textContent = message;
-            toast.className = `toast show ${type === 'error' ? 'bg-red-500' : ''}`;
-            
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
-        
-        function showLoading(show) {
-            const refreshBtn = document.getElementById('refreshDataBtn');
-            if (show) {
-                refreshBtn.innerHTML = '<div class="loading"></div> Loading...';
-                refreshBtn.disabled = true;
-            } else {
-                refreshBtn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i> Refresh';
-                refreshBtn.disabled = false;
-            }
-        }
-        
-        function toggleTheme() {
-            const body = document.body;
-            const themeBtn = document.getElementById('toggleThemeBtn');
-            
-            body.classList.toggle('dark');
-            
-            if (body.classList.contains('dark')) {
-                themeBtn.innerHTML = '<i class="fas fa-sun text-lg"></i>';
-            } else {
-                themeBtn.innerHTML = '<i class="fas fa-moon text-lg"></i>';
-            }
-            
-            updateCharts();
-        }
-    </script>
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatCompact(ctx.parsed.y) } }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+/* =====================================================================
+   HISTORY AUTO-SAVE (live)
+   ===================================================================== */
+function scheduleHistorySync(delay) {
+  clearTimeout(historyTimer);
+  historyTimer = setTimeout(syncHistory, delay || 1200);
+}
+
+async function syncHistory() {
+  try {
+    const result = await apiPost('saveFinanceHistory', { month: monthKey(new Date()) });
+    if (result && result.success && result.data) {
+      const rec = result.data;
+      const idx = financeData.history.findIndex(h => String(h.month) === String(rec.month));
+      if (idx >= 0) financeData.history[idx] = rec;
+      else financeData.history.push(rec);
+      renderBeforeAfter();
+      renderHistoryChart();
+    }
+  } catch (err) {
+    console.warn('History sync skipped:', err);
+  }
+}
+
+/* =====================================================================
+   MODALS
+   ===================================================================== */
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+/* ---------- Account modal ---------- */
+function openAccountModal(rowIndex) {
+  const form = document.getElementById('accountForm');
+  form.reset();
+  document.getElementById('accountAvailablePreview').textContent = 'د.إ0';
+
+  if (rowIndex) {
+    const a = financeData.creditCards.find(x => x.rowIndex === rowIndex);
+    if (!a) return;
+    document.getElementById('accountRowIndex').value = rowIndex;
+    document.getElementById('accountType').value = a.type || 'Credit Card';
+    document.getElementById('accountBank').value = a.bank || '';
+    document.getElementById('accountLimit').value = a.limit || '';
+    document.getElementById('accountOutstanding').value = a.outstanding || '';
+    document.getElementById('accountDueAmount').value = a.dueAmount || '';
+    document.getElementById('accountDueDate').value = a.dueDate || '';
+    document.getElementById('accountInstallment').value = a.installment || '';
+    document.getElementById('accountApr').value = a.apr || '';
+    document.getElementById('accountNotes').value = a.notes || '';
+    document.getElementById('accountModalTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Account';
+  } else {
+    document.getElementById('accountRowIndex').value = '';
+    document.getElementById('accountModalTitle').innerHTML = '<i class="fas fa-plus"></i> Add Account';
+  }
+
+  updateAccountAvailablePreview();
+  openModal('accountModal');
+}
+
+function updateAccountAvailablePreview() {
+  const limit = toNum(document.getElementById('accountLimit').value);
+  const outstanding = toNum(document.getElementById('accountOutstanding').value);
+  const available = Math.max(0, limit - outstanding);
+  const el = document.getElementById('accountAvailablePreview');
+  el.textContent = formatCurrency(available);
+  el.style.color = available > 0 ? '#10b981' : '#ef4444';
+}
+
+async function handleAccountSubmit(e) {
+  e.preventDefault();
+  const rowIndex = document.getElementById('accountRowIndex').value;
+
+  const payload = {
+    type: document.getElementById('accountType').value,
+    bank: document.getElementById('accountBank').value.trim(),
+    limit: document.getElementById('accountLimit').value,
+    outstanding: document.getElementById('accountOutstanding').value,
+    dueAmount: document.getElementById('accountDueAmount').value || 0,
+    dueDate: document.getElementById('accountDueDate').value || '',
+    installment: document.getElementById('accountInstallment').value || 0,
+    apr: document.getElementById('accountApr').value || 0,
+    notes: document.getElementById('accountNotes').value.trim()
+  };
+
+  try {
+    let result;
+    if (rowIndex) {
+      payload.rowIndex = rowIndex;
+      result = await apiPost('updateFinanceAccount', payload);
+    } else {
+      result = await apiPost('addFinanceAccount', payload);
+    }
+
+    if (result && result.success) {
+      closeModal('accountModal');
+      showToast(rowIndex ? 'Account updated ✓' : 'Account added ✓', 'success');
+      await loadFinanceData();
+    } else {
+      showToast((result && result.error) ? result.error : 'Save failed', 'error');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Save failed', 'error');
+  }
+}
+
+async function deleteAccount(rowIndex) {
+  const a = financeData.creditCards.find(x => x.rowIndex === rowIndex);
+  if (!a) return;
+  const ok = await confirmDialog('Delete "' + a.bank + '"? This cannot be undone.', 'Delete Account');
+  if (!ok) return;
+
+  try {
+    const result = await apiPost('deleteFinanceAccount', { rowIndex: rowIndex });
+    if (result && result.success) {
+      showToast('Account deleted', 'success');
+      await loadFinanceData();
+    } else {
+      showToast((result && result.error) ? result.error : 'Delete failed', 'error');
+    }
+  } catch (err) {
+    showToast('Delete failed', 'error');
+  }
+}
+
+/* ---------- Expense modal ---------- */
+function buildExpenseCategoryOptions() {
+  const sel = document.getElementById('expenseCategory');
+  sel.innerHTML = '<option value="">Select category…</option>';
+  Object.keys(EXPENSE_CATEGORIES).forEach(key => {
+    const cfg = EXPENSE_CATEGORIES[key];
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = key;
+    sel.appendChild(opt);
+  });
+}
+
+function openExpenseModal(rowIndex) {
+  const form = document.getElementById('expenseForm');
+  form.reset();
+
+  if (rowIndex) {
+    const e = financeData.expenses.find(x => x.rowIndex === rowIndex);
+    if (!e) return;
+    document.getElementById('expenseRowIndex').value = rowIndex;
+    document.getElementById('expenseCategory').value = e.category || '';
+    document.getElementById('expenseSubcategory').value = e.subcategory || '';
+    document.getElementById('expenseAmount').value = e.amount || '';
+    document.getElementById('expenseDueDate').value = e.dueDate || '';
+    document.getElementById('expenseNotes').value = e.notes || '';
+    document.getElementById('expenseModalTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Expense';
+  } else {
+    document.getElementById('expenseRowIndex').value = '';
+    document.getElementById('expenseModalTitle').innerHTML = '<i class="fas fa-plus"></i> Add Expense';
+  }
+
+  document.getElementById('expenseCategory').dispatchEvent(new Event('change'));
+  openModal('expenseModal');
+}
+
+async function handleExpenseSubmit(e) {
+  e.preventDefault();
+  const rowIndex = document.getElementById('expenseRowIndex').value;
+
+  const payload = {
+    category: document.getElementById('expenseCategory').value,
+    subcategory: document.getElementById('expenseSubcategory').value.trim(),
+    amount: document.getElementById('expenseAmount').value,
+    dueDate: document.getElementById('expenseDueDate').value,
+    notes: document.getElementById('expenseNotes').value.trim()
+  };
+
+  try {
+    let result;
+    if (rowIndex) {
+      payload.rowIndex = rowIndex;
+      result = await apiPost('updateFinanceExpense', payload);
+    } else {
+      result = await apiPost('addFinanceExpense', payload);
+    }
+
+    if (result && result.success) {
+      closeModal('expenseModal');
+      showToast(rowIndex ? 'Expense updated ✓' : 'Expense added ✓', 'success');
+      await loadFinanceData();
+    } else {
+      showToast((result && result.error) ? result.error : 'Save failed', 'error');
+    }
+  } catch (err) {
+    showToast('Save failed', 'error');
+  }
+}
+
+async function deleteExpense(rowIndex) {
+  const e = financeData.expenses.find(x => x.rowIndex === rowIndex);
+  if (!e) return;
+  const ok = await confirmDialog('Delete "' + e.category + '" expense?', 'Delete Expense');
+  if (!ok) return;
+
+  try {
+    const result = await apiPost('deleteFinanceExpense', { rowIndex: rowIndex });
+    if (result && result.success) {
+      showToast('Expense deleted', 'success');
+      await loadFinanceData();
+    } else {
+      showToast((result && result.error) ? result.error : 'Delete failed', 'error');
+    }
+  } catch (err) {
+    showToast('Delete failed', 'error');
+  }
+}
+
+/* ---------- Income modal ---------- */
+function openIncomeModal(rowIndex) {
+  const form = document.getElementById('incomeForm');
+  form.reset();
+
+  if (rowIndex) {
+    const i = financeData.income.find(x => x.rowIndex === rowIndex);
+    if (!i) return;
+    document.getElementById('incomeRowIndex').value = rowIndex;
+    document.getElementById('incomeSource').value = i.source || '';
+    document.getElementById('incomeAmount').value = i.amount || '';
+    document.getElementById('incomeDate').value = i.date || '';
+    document.getElementById('incomeNotes').value = i.notes || '';
+    document.getElementById('incomeModalTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Income';
+  } else {
+    document.getElementById('incomeRowIndex').value = '';
+    document.getElementById('incomeDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('incomeModalTitle').innerHTML = '<i class="fas fa-plus"></i> Add Income';
+  }
+
+  openModal('incomeModal');
+}
+
+async function handleIncomeSubmit(e) {
+  e.preventDefault();
+  const rowIndex = document.getElementById('incomeRowIndex').value;
+
+  const payload = {
+    source: document.getElementById('incomeSource').value.trim(),
+    amount: document.getElementById('incomeAmount').value,
+    date: document.getElementById('incomeDate').value,
+    notes: document.getElementById('incomeNotes').value.trim()
+  };
+
+  try {
+    let result;
+    if (rowIndex) {
+      payload.rowIndex = rowIndex;
+      result = await apiPost('updateFinanceIncome', payload);
+    } else {
+      result = await apiPost('addFinanceIncome', payload);
+    }
+
+    if (result && result.success) {
+      closeModal('incomeModal');
+      showToast(rowIndex ? 'Income updated ✓' : 'Income added ✓', 'success');
+      await loadFinanceData();
+    } else {
+      showToast((result && result.error) ? result.error : 'Save failed', 'error');
+    }
+  } catch (err) {
+    showToast('Save failed', 'error');
+  }
+}
+
+async function deleteIncome(rowIndex) {
+  const i = financeData.income.find(x => x.rowIndex === rowIndex);
+  if (!i) return;
+  const ok = await confirmDialog('Delete income from "' + i.source + '"?', 'Delete Income');
+  if (!ok) return;
+
+  try {
+    const result = await apiPost('deleteFinanceIncome', { rowIndex: rowIndex });
+    if (result && result.success) {
+      showToast('Income deleted', 'success');
+      await loadFinanceData();
+    } else {
+      showToast((result && result.error) ? result.error : 'Delete failed', 'error');
+    }
+  } catch (err) {
+    showToast('Delete failed', 'error');
+  }
+}
+
+/* ---------- Confirm dialog ---------- */
+let confirmResolver = null;
+
+function confirmDialog(message, title) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmTitle').textContent = title || 'Confirm';
+    openModal('confirmModal');
+  });
+}
+
+function resolveConfirm(value) {
+  closeModal('confirmModal');
+  if (confirmResolver) {
+    confirmResolver(value);
+    confirmResolver = null;
+  }
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function showToast(message, type) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMessage').textContent = message;
+  toast.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2600);
+}
+
+</script>
 </body>
 </html>
